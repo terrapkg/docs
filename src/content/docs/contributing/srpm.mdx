@@ -440,7 +440,8 @@ It also disables LTO, Fedora's hardened linker specs (keeping `-Wl,-z,now`), pac
 
 ### %cabal_build_online
 
-Runs `cabal build --offline` for <Code code={`%cabal_targets`} lang={RPMSpec} inline />, so anything prep didn't download fails the build.
+Runs `cabal build` for <Code code={`%cabal_targets`} lang={RPMSpec} inline />, using what prep downloaded.
+It doesn't pass `--offline`, since cabal-install 3.12 and later refuse every Hackage package that isn't built yet with it, even when it's already downloaded.
 Any arguments are passed to `cabal build` before the targets.
 
 <SearchTerra macroname="cabal_build_online" />
@@ -513,6 +514,7 @@ If it's newer than Hackage's latest index entry, like when it's set to the curre
 #### %cabal_regenerate_freeze
 
 Ignore the shipped freeze and generate a new one at the given index-state, or `HEAD` for the latest Hackage index.
+Prep skips downloading the dependencies when it's set, since only the freeze is needed.
 Meant to be defined on the command line by [`cabal::freeze`](/contributing/autoupdate#haskell-freeze-files), not in specs.
 
 #### %cabal_ghc_version
