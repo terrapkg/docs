@@ -37,8 +37,8 @@ Dependencies come from Hackage during <Code code={`%prep`} lang={RPMSpec} inline
 - You MUST ship a `cabal.project.freeze` as a <Code code={`Source:`} lang={RPMSpec} inline /> and pass it to the prep stage with <Code code={`BuildOption(prep): -f %{SOURCE1}`} lang={RPMSpec} inline />. The freeze pins every dependency version, the flags, and the Hackage index-state.
 - You SHOULD NOT set <Code code={`%cabal_index_state`} lang={RPMSpec} inline /> once the spec ships a freeze. The freeze takes precedence and the build prints a warning.
 - You SHOULD NOT lower <Code code={`%cabal_ghc_version`} lang={RPMSpec} inline /> below 9.12, since older GHCs can't produce deterministic objects.
-- You MAY turn off [`%cabal_semaphore`](/contributing/srpm#cabal_semaphore) with <Code code={`%global cabal_semaphore 0`} lang={RPMSpec} inline /> if rebuilding the package doesn't produce byte-identical binaries, since parallel module builds haven't been checked against `-fobject-determinism` yet.
-- You SHOULD NOT define <Code code={`%cabal_debuginfo`} lang={RPMSpec} inline />. C debug info and annobin notes record GHC's randomly named temporary files, which makes the build-id differ between rebuilds.
+- You MAY turn off [`%__cabal_semaphore`](/contributing/srpm#__cabal_semaphore) with <Code code={`%global __cabal_semaphore 0`} lang={RPMSpec} inline /> if rebuilding the package doesn't produce byte-identical binaries, since parallel module builds haven't been checked against `-fobject-determinism` yet.
+- You SHOULD NOT turn on [`%__cabal_debuginfo`](/contributing/srpm#__cabal_debuginfo). C debug info and annobin notes record GHC's randomly named temporary files, which makes the build-id differ between rebuilds.
 - If the project is published on Hackage, you SHOULD use the Hackage tarball as <Code code={`Source0:`} lang={RPMSpec} inline /> and track Hackage in `update.rhai` with `hackage()` instead of GitHub.
 - Packages that auto-update MUST regenerate the freeze in `update.rhai` with [`cabal::freeze`](/contributing/autoupdate#haskell-freeze-files).
 
