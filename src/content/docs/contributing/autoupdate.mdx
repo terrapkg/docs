@@ -324,6 +324,29 @@ If regeneration fails, the function throws, the spec isn't saved, and the versio
 The update runner needs `terra-cli-tools`, `cabal-install`, `ghc9.12`, `jq`, `rpmdevtools`, and `anda-srpm-macros` installed.
 The spec's other BuildRequires don't need to be installed. Cabal checks pkg-config libraries when it resolves the plan, so `cabalfreeze` gives it a fake `pkg-config` that answers from the repo metadata with `dnf5 repoquery`.
 
+### Vendored source-repository-packages
+
+When upstream's `cabal.project` pulls packages from git with `source-repository-package`, vendor them as sources with `%submodule_setup` instead of letting cabal clone them on every build.
+`cabal::source_repo_tag(project, location)` returns the `tag` that a `cabal.project` pins the repo at `location` to, so the vendored commits stay in sync with upstream:
+
+```rhai
+import "andax/cabal.rhai" as cabal;
+
+let commit = gh_commit("foo/foo");
+rpm.global("commit", commit);
+if rpm.changed() {
+    let project = gh_rawfile("foo/foo", commit, "cabal.project");
+    rpm.global("submodule_vendor_bar", cabal::source_repo_tag(project, "https://github.com/foo/bar"));
+    rpm.release();
+    cabal::freeze(rpm.f, __script_path);
+}
+```
+
+`location` has to match the stanza's `location:` exactly.
+A repo can have one stanza per `subdir`, as long as they all pin the same tag.
+It throws when there's no stanza for `location`, when one has no `tag`, or when they pin different tags, so the update fails instead of keeping an outdated commit.
+Read `cabal.project` at the same commit the spec builds, not the default branch.
+
 ## Guidelines
 
 - If possible, avoid using the `gh` and `gh_tag` version functions due to GitHub API rate limit issues. See if you can use something like crates.io, PyPi, Hackage, etc. instead.
