@@ -321,7 +321,7 @@ It copies the package directory and spec into a temporary directory and runs [`c
 Only the new freeze is written back to the package directory.
 If regeneration fails, the function throws, the spec isn't saved, and the version bump doesn't land with an outdated freeze.
 
-The update runner needs `terra-cli-tools`, `cabal-install`, `ghc9.12`, `jq`, `rpmdevtools`, and `anda-srpm-macros` installed.
+The update runner needs `terra-cli-tools`, `anda-srpm-macros`, and `terra-cabal-freeze` installed.
 The spec's other BuildRequires don't need to be installed. Cabal checks pkg-config libraries when it resolves the plan, so `cabalfreeze` gives it a fake `pkg-config` that answers from the repo metadata with `dnf5 repoquery`.
 
 ### Vendored source-repository-packages

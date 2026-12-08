@@ -42,7 +42,7 @@ Dependencies come from Hackage during <Code code={`%prep`} lang={RPMSpec} inline
 - If the project is published on Hackage, you SHOULD use the Hackage tarball as <Code code={`Source0:`} lang={RPMSpec} inline /> and track Hackage in `update.rhai` with `hackage()` instead of GitHub.
 - Packages that auto-update MUST regenerate the freeze in `update.rhai` with [`cabal::freeze`](/contributing/autoupdate#haskell-freeze-files).
 
-To make the first freeze, run [`cabalfreeze`](https://github.com/terrapkg/cli-tools/blob/main/cabalfreeze.sh) from `terra-cli-tools` in the package directory.
+To make the first freeze, run [`cabalfreeze`](https://github.com/terrapkg/cli-tools/blob/main/cabalfreeze.sh) from `terra-cabal-freeze` in the package directory.
 It runs the spec's <Code code={`%prep`} lang={RPMSpec} inline /> against the latest Hackage index and saves `cabal.project.freeze` next to the spec. Then add it as a source.
 
 Without `cabalfreeze`, set <Code code={`%global cabal_index_state`} lang={RPMSpec} inline /> to the current UTC time (`date -u +%Y-%m-%dT%H:%M:%SZ`) and build without a freeze.
