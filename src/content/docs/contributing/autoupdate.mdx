@@ -359,7 +359,7 @@ if rpm.changed() {
 
 ## Haskell Freeze Files
 
-[Haskell applications](/contributing/langs/haskell) ship a `cabal.project.freeze` that pins their dependencies.
+[Haskell applications](/contributing/langs/haskell) in Terra have a `cabal.project.freeze` that pins their dependencies.
 When the version changes, regenerate the freeze in the same update with `cabal::freeze` from `andax/cabal.rhai`:
 
 ```rhai
@@ -373,20 +373,19 @@ if rpm.changed() {
 
 `cabal::freeze(spec, script_path)` takes:
 
-- `spec`: the spec content. Pass `rpm.f`, which already has this run's edits. The spec on disk isn't written until the script finishes.
-- `script_path`: pass `__script_path`, the path of the running `update.rhai`. The package directory is taken from it, and imported modules can't read the caller's variables, so it has to be passed in.
+- `spec`: the spec's content. Pass `rpm.f`, which already has this run's edits.
+- `script_path`: pass `__script_path`. AndaX uses this for the directory the script is running in. The package directory is taken from it.
 
-It copies the package directory and spec into a temporary directory and runs [`cabalfreeze`](https://github.com/terrapkg/cli-tools/blob/main/cabalfreeze.sh) on it, which runs the spec's prep against the latest Hackage index.
-Only the new freeze is written back to the package directory.
-If regeneration fails, the function throws, the spec isn't saved, and the version bump doesn't land with an outdated freeze.
+It runs [`cabalfreeze`](https://github.com/terrapkg/cli-tools/blob/main/cabalfreeze.sh) on the package directory and spec, which runs the spec's `%prep` against the latest Hackage index.
+The only file written back to the package directory is the new freeze file.
+If regeneration fails, the version bump fails, so the spec doesn't get updated.
 
-The update runner needs `terra-cli-tools`, `anda-srpm-macros`, and `terra-cabal-freeze` installed.
-The spec's other BuildRequires don't need to be installed. Cabal checks pkg-config libraries when it resolves the plan, so `cabalfreeze` gives it a fake `pkg-config` that answers from the repo metadata with `dnf5 repoquery`.
+The `cabalfreeze` script originally needed all of a spec's BuildRequires to be installed, but now it reads the repo metadata using `dnf repoquery`.
 
 ### Vendored source-repository-packages
 
 When upstream's `cabal.project` pulls packages from git with `source-repository-package`, vendor them as sources with `%submodule_setup` instead of letting cabal clone them on every build.
-`cabal::source_repo_tag(project, location)` returns the `tag` that a `cabal.project` pins the repo at `location` to, so the vendored commits stay in sync with upstream:
+`cabal::source_repo_tag(project, location)` returns the `tag` that a `cabal.project` pins the repo at `location` to, so the vendored projects' commits stay up to date:
 
 ```rhai
 import "andax/cabal.rhai" as cabal;
@@ -401,10 +400,13 @@ if rpm.changed() {
 }
 ```
 
-`location` has to match the stanza's `location:` exactly.
-A repo can have one stanza per `subdir`, as long as they all pin the same tag.
-It throws when there's no stanza for `location`, when one has no `tag`, or when they pin different tags, so the update fails instead of keeping an outdated commit.
-Read `cabal.project` at the same commit the spec builds, not the default branch.
+`location` has to match the `cabal.project`'s `location:` exactly.
+A repo can have one line per `subdir`, as long as they all pin the same tag.
+The function throws when there's no line for `location`, when a line has no `tag`, or when they pin different tags.
+
+<Aside type="info">
+Read `cabal.project` at the same commit the spec builds
+</Aside>
 
 ## Guidelines
 
