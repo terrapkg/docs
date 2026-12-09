@@ -46,7 +46,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "unplugin-icons": "^24.0.0",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
