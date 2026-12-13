@@ -30,6 +30,7 @@ For the official Go language documentation, [see here](https://go.dev/doc).
 Terra follows [Fedora's go packaging guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/Golang), except we cannot have vendor tarballs, such as `%{archivename}-vendor.tar.bz2`, as sources.
 
 - If using `go2rpm`, you SHOULD remove the <Code code={`%generate_buildrequires`} lang={RPMSpec} inline />.
+- You MUST add `%global gomodulesmode GO111MODULE=on` before the <Code code={`%build`} lang={RPMSpec} inline /> section, to enable vendoring.
 
 <Aside type="note">
     We are working on changing our go packaging guidelines to align more with upstream.
