@@ -120,7 +120,6 @@ export default defineConfig({
                   items: [
                     { label: "General Purpose", slug: "contributing/macros/terra" },
                     { label: "Assembly", slug: "contributing/macros/asm" },
-                    { label: "Go", slug: "contributing/macros/go" },
                     { label: "Haskell (Cabal)", slug: "contributing/macros/haskell" },
                     { label: "HolyC", slug: "contributing/macros/holyc" },
                     {
