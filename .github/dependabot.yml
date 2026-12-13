@@ -20,6 +20,8 @@ updates:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       tailwindcss:
         patterns: ["tailwindcss", "@tailwindcss*"]
+    assignees:
+      - "GildedRoach"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -27,3 +29,5 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    assignees:
+      - "GildedRoach"
