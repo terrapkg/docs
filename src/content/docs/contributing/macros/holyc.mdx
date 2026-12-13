@@ -32,7 +32,7 @@ Expands to: <Code code={`%{__build_flags_lang_hc} %{?_distro_extra_hcflags} %{?_
 
 You MAY define `_pkg_extra_hcflags` if wanting to add extra build flags. You MUST test the end result.
 
-See [%__build_flags_lang_hc](/contributing/macros/terra#__build_flags_lang_hc).
+See [%__build_flags_lang_hc](#__build_flags_lang_hc).
 
 <SearchTerra macroname="build_hcflags" />
 
@@ -61,3 +61,11 @@ The target platform HolyC builds for. SHOULD NOT be redefined unless needed, for
 Defaults to `%{_target_cpu}-unknown-linux-gnu`. Note: Does not currently use `%{_target_platform}` because HolyC has a limited number of targets it recognizes.
 
 <SearchTerra macroname="__hcc_target_platform" />
+
+## Unused in Spec Files
+
+### %__build_flags_lang_hc
+
+Default flags to be used for HolyC.
+
+Expands to: `-O -Werror=format-security -fPIC --target="%{__hcc_target_platform}" --install-dir="%{__hcc_install_prefix}"`
