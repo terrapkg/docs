@@ -27,6 +27,26 @@ These macros assist with building [Rust](https://rust-lang.org) projects.
 
 ## Cargo Macros
 
+### %_cargo_home
+
+Set by our [Cargo prep macros](/contributing/macros/rust#cargo_prep_online).
+
+We set this specifically because in online builds if the directory is manually changed as a build step (such as multi Crate repo projects), the Crates could be redownloaded during build and slow down build times. Tools like Tauri also read `.cargo` differently because they change the current working directory.
+
+Expands to: <Code code={`%{rpmbuilddir}%{?buildsubdir:/%{buildsubdir}}/.cargo`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_cargo_home" />
+
+### %_rustup_home
+
+This macro is set by `%rustup_nightly`.
+
+It sets a specific location for Rustup install files so the toolchain information is never potentially lost during different build steps and to keep files out of `$HOME`.
+
+Expands to: <Code code={`%{rpmbuilddir}/.rustup`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_rustup_home" />
+
 ### %cargo_prep_online
 
 Enables internet access for <Code code={`%cargo_prep`} lang={RPMSpec} inline />. Replaces <Code code={`%cargo_prep`} lang={RPMSpec} inline /> in <Code code={`%prep`} lang={RPMSpec} inline />.

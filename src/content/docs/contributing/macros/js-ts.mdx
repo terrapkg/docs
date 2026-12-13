@@ -37,6 +37,16 @@ Expands to: <Code code={`/usr/bin/env NVM_DIR=%{_nvm_dir} /usr/bin/nvm`} lang={R
 
 <SearchTerra macroname="__nvm" />
 
+### %_nvm_dir
+
+The location in the <Code code={`%{rpmbuilddir}`} lang={RPMSpec} inline /> what will be passed to <Code code={`$NVM_DIR`} lang={RPMSpec} inline />, which is where vendored Node.js installs and cache are stored.
+
+Expands to: <Code code={`%{rpmbuilddir}/.nvm`} lang={RPMSpec} inline />
+
+Only used for for [`%{__nvm}`](/contributing/macros/js-ts#__nvm).
+
+<SearchTerra macroname="_nvm_dir" />
+
 ### %vendor_nodejs
 
 This macro SHOULD only be used if Node.js packages available from the repos are not usable for some reason.
@@ -303,6 +313,28 @@ It is REQUIRED to have <Code code={`BuildRequires: bun-bin`} lang={RPMSpec} inli
 
 For building webapps with Bun, see [%bun_build](#bun_build).
 
+#### %_bun_cache_dir
+
+The directory where Bun cache files are stored in.
+
+Expands to: <Code code={`%{_bun_home}/install/cache`} lang={RPMSpec} inline />
+
+Used for [Bun macros](/contributing/macros/js-ts#bun).
+
+<SearchTerra macroname="_bun_cache_dir" />
+
+#### %_bun_home
+
+The directory where Bun files are stored in.
+Unfortunately, Bun doesn't actually have a way to enforce this yet.
+However the proposed environment variable is `$BUN_HOME`, so we have this for the future.
+
+Expands to: <Code code={`%{rpmbuilddir}/.bun`} lang={RPMSpec} inline />
+
+Used for [Bun macros](/contributing/macros/js-ts#bun).
+
+<SearchTerra macroname="_bun_home" />
+
 #### %bun_common_envvars
 
 Sets the <Code code={`$BUN_HOME`} lang="bash" inline /> for future use and sets the cache dir.
@@ -439,6 +471,26 @@ It is REQUIRED to have <Code code={`BuildRequires: pnpm`} lang={RPMSpec} inline 
 
 For building webapps with PNPM, see [%pnpm_build](#pnpm_build).
 
+#### %_pnpm_home
+
+The directory where PNPM files and cache are stored.
+
+Expands to: <Code code={`%{rpmbuilddir}/.pnpm`} lang={RPMSpec} inline />
+
+Used for [PNPM macros](/contributing/macros/js-ts#pnpm).
+
+<SearchTerra macroname="_pnpm_home" />
+
+#### %_pnpm_store
+
+The directory where JavaScript modules installed by PNPM usually go. This will usually not be produced when using PNPM as a build tool, but exists for rare builds it may be created in.
+
+Expands to: <Code code={`%{_pnpm_home}/store`} lang={RPMSpec} inline />
+
+Used for [PNPM macros](/contributing/macros/js-ts#pnpm).
+
+<SearchTerra macroname="_pnpm_store" />
+
 #### %pnpm_common_envvars
 
 Sets the NPM environment variables and the PNPM home directory.
@@ -526,6 +578,16 @@ Macros for using [Yarn (Yarn Classic/Yarn v1)](https://classic.yarnpkg.com) and 
 You SHOULD use <Code code={`BuildRequires: yarnpkg`} lang={RPMSpec} inline /> (Yarn Classic) unless you need <Code code={`BuildRequires: yarnpkg-berry`} lang={RPMSpec} inline /> (Yarn Berry) specifically.
 
 For building webapps with Yarn, see [%yarn_build](#yarn_build).
+
+#### %_yarn_cache_dir
+
+The directory where Yarn cache files are stored in.
+
+Expands to: <Code code={`%{rpmbuilddir}/.yarn`} lang={RPMSpec} inline />
+
+Used for [Yarn macros](/contributing/macros/js-ts#yarn).
+
+<SearchTerra macroname="_yarn_cache_dir" />
 
 #### %yarn_common_envvars
 
