@@ -160,3 +160,58 @@ The GHC options passed to every package: `-fobject-determinism`, Fedora's C and 
 ### %_cabal_home
 
 Cabal's `CABAL_DIR`. Default: <Code code={`%{rpmbuilddir}/.cabal-home`} lang={RPMSpec} inline />.
+
+## BuildSystem Macros
+
+Macros used only to define the `terra_cabal` [BuildSystem](/contributing/guidelines#declarative-builds).
+
+### %buildsystem_terra_cabal_prep
+
+Expands to:
+
+```rpmspec
+%autosetup -C -p1 \
+%cabal_prep_online %{*} \
+echo "Printing license summary for License field..." \
+%cabal_license_preamble_online
+```
+
+### %buildsystem_terra_cabal_generate_buildrequires
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+### %buildsystem_terra_cabal_conf
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+### %buildsystem_terra_cabal_build
+
+Expands to:
+
+```rpmspec
+%cabal_build_online %{*}
+```
+
+### %buildsystem_terra_cabal_install
+
+Expands to:
+
+```rpmspec
+%cabal_install_bins_online %{*}
+```
+
+### %buildsystem_terra_cabal_check
+
+Expands to:
+
+```rpmspec
+%{nil}
+```

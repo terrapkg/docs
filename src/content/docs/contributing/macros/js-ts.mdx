@@ -1151,3 +1151,14 @@ This ensures the environment variables are explicitly exported and therefor are 
 This should only be needed in the event you are using [%__npx](#__npx), [%__pnpx](#__pnpx), [%__bunx](#__bunx), [%__dx](#__dx), [%__yarn_dlx](#__yarn_dlx), OR the package uses one of these buildsystems (ex. build command uses `wails`).
 
 <SearchTerra macroname="set_javascript_build_flags" />
+
+## Unused in Spec Files
+
+### %is_electron_bundled
+
+Expands to <Code code={`%bcond bundled_electron %["%{name}" != "electron"]`} lang={RPMSpec} inline />
+A functional macro that tells other macros if Electron is bundled or if the package being worked with is Electron itself. Used by [`%electronmeta`](/contributing/macros/js-ts#electronmeta) and [`%electron_license`](/contributing/macros/js-ts#electron_license).
+
+### %__tauri_common_opts
+
+Common opts passed to Tauri. Used by macros which call Tauri.

@@ -94,3 +94,56 @@ Expands to: `%__nimble %__nimble_buildflags build`.
 Install all executable binaries built from Nimble.
 
 <SearchTerra macroname="nimble_install" />
+
+## BuildSystem Macros
+
+Macros used only to define the `nimble` [BuildSystem](/contributing/guidelines#declarative-builds).
+
+### %buildsystem_nimble_prep
+
+Expands to:
+
+```rpmspec
+%autosetup -C -p1 \
+%nimble_prep
+```
+
+### %buildsystem_nimble_generate_buildrequires
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+### %buildsystem_nimble_conf
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+### %buildsystem_nimble_build
+
+Expands to:
+
+```rpmspec
+%nimble_build %{*}
+```
+
+### %buildsystem_nimble_install
+
+Expands to:
+
+```rpmspec
+%nimble_install %{*}
+```
+
+### %buildsystem_nimble_check
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
