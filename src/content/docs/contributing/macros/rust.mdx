@@ -1,0 +1,118 @@
+---
+title: Rust Macros
+description: "How to use Terra Rust macros."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import { Code } from "astro:components";
+import { SearchTerra } from "@/components/mdx/searchterra";
+import RPMSpec from "@/components/spec.json";
+
+<Aside>
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+  "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be
+  interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119)
+  and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+</Aside>
+
+<Aside title="Macro Argument Syntax" type="tip">
+  All macro flags followed by `<…>` REQUIRE an argument passed to them.<br />
+  All macro flags followed by `[…]` MAY have an argument passed to them.<br />
+  All macro flags with `<#>` or `[#]` take only numbers as arguments.<br />
+  Additionally, if there is no space between the flag `<…>`/`<#>` or `[…]`/`[#]`, you MUST NOT have a space between the flag and the argument passed to it.<br />
+  Conversely, if there *is* a space you SHOULD assume the flag needs a space between them.
+</Aside>
+
+These macros assist with building [Rust](https://rust-lang.org) projects.
+
+## %cargo_prep_online
+
+Enables internet access for <Code code={`%cargo_prep`} lang={RPMSpec} inline />. Replaces <Code code={`%cargo_prep`} lang={RPMSpec} inline /> in <Code code={`%prep`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="cargo_prep_online" />
+
+## %cargo_license_online
+
+Enables internet access for <Code code={`%cargo_license`} lang={RPMSpec} inline />.
+Replaces <Code code={`%cargo_license`} lang={RPMSpec} inline /> in <Code code={`%build`} lang={RPMSpec} inline />.
+
+<Aside type="caution">
+  Cargo license macros MUST be wrapped in `{}` when being used to write a license file.
+</Aside>
+
+<SearchTerra macroname="cargo_license_online" />
+
+## %cargo_license_preamble_online
+
+Print concatenated licenses that can be copied into the `License:` preamble directly.
+
+<SearchTerra macroname="cargo_license_preamble_online" />
+
+## %cargo_license_summary_online
+
+Enables internet access for <Code code={`%cargo_license_summary`} lang={RPMSpec} inline />.
+Replaces <Code code={`%cargo_license_summary`} lang={RPMSpec} inline /> in <Code code={`%build`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="cargo_license_summary_online" />
+
+## %cargo_vendor_manifest_online
+
+Enables internet access for <Code code={`%cargo_vendor_manifest_online`} lang={RPMSpec} inline />.
+Replaces <Code code={`%cargo_vendor_manifest`} lang={RPMSpec} inline /> in <Code code={`%build`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="cargo_vendor_manifest_online" />
+
+## %crate_install_bin
+
+Used to install crates that build as single binary.
+Can be used instead of <Code code={`%cargo_install`} lang={RPMSpec} inline /> when [this](https://github.com/terrapkg/packages/issues/1169) is applicable.
+
+<SearchTerra macroname="crate_install_bin" />
+
+## %install_cargo_bins
+
+Installs all executable binaries found (except `.so` files) in `target/rpm/`.
+
+<SearchTerra macroname="install_cargo_bins" />
+
+## %install_cargo_devel_libs
+
+Installs all executable `.so` files found in `target/rpm/`.
+
+<SearchTerra macroname="install_cargo_devel_libs" />
+
+## %install_cargo_static_libs
+
+Installs all `.a` files found in `target/rpm/`.
+
+<SearchTerra macroname="install_cargo_static_libs" />
+
+## %rustup_nightly
+
+Used in the <Code code={`%prep`} lang={RPMSpec} inline /> section for nightly `rustc`/`cargo` from `rustup`.
+
+<Aside type="caution">
+  This macro MUST be used *before* `%cargo_prep_online` (or an equivalent prep macro) if it is used.
+</Aside>
+
+<SearchTerra macroname="rustup_nightly" />
+
+## %terra_cargo_install
+
+Used in the `%install` section to automatically install built executable binaries, `.so`, and `.a` files.
+
+Example usage:
+
+```rpmspec
+%install
+%terra_cargo_install
+
+%files
+%{_bindir}/%{crate}
+%{_libdir}/%{crate}.so
+
+%files static
+%{_libdir}/%{crate}.a
+```
+
+<SearchTerra macroname="terra_cargo_install" />

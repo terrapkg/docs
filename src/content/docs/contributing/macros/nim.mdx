@@ -1,0 +1,62 @@
+---
+title: Nim Macros
+description: "How to use Terra Nim macros."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import { Code } from "astro:components";
+import { SearchTerra } from "@/components/mdx/searchterra";
+import RPMSpec from "@/components/spec.json";
+
+<Aside>
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+  "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be
+  interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119)
+  and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+</Aside>
+
+<Aside title="Macro Argument Syntax" type="tip">
+  All macro flags followed by `<…>` REQUIRE an argument passed to them.<br />
+  All macro flags followed by `[…]` MAY have an argument passed to them.<br />
+  All macro flags with `<#>` or `[#]` take only numbers as arguments.<br />
+  Additionally, if there is no space between the flag `<…>`/`<#>` or `[…]`/`[#]`, you MUST NOT have a space between the flag and the argument passed to it.<br />
+  Conversely, if there *is* a space you SHOULD assume the flag needs a space between them.
+</Aside>
+
+These macros assist with building [Nim](https://nim-lang.org) projects.
+Currently `atlas` is not directly supported by the macros, but you can run it directly in <Code code={`%build`} lang={RPMSpec} inline />:
+```rpmspec
+%build
+atlas init
+atlas rep atlas.lock
+%nim_c src/my_project
+```
+
+## %nim_prep
+
+Set up build environment with required packages via `nimble setup`.
+
+This also adds the configuration for enabling lld automatically if found in the build environment.
+
+<SearchTerra macroname="nim_prep" />
+
+## %nim_build (or %nim_c)
+
+Builds a Nim package.
+Requires an argument to `src/pkgname`.
+
+Note that this does not invoke `nimble`. All dependencies SHOULD be ready before <Code code={`%build`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="nim_build" />
+
+## %nim_tflags
+
+C compiler flags used in <Code code={`%nim_c`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="nim_tflags" />
+
+## %nim_lflags
+
+Linker flags used in <Code code={`%nim_c`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="nim_lflags" />

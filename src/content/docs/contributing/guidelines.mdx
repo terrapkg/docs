@@ -38,7 +38,7 @@ It is highly recommended to read through the [Fedora Packaging Guidelines] on la
 
 Terra uses [`lld`](https://lld.llvm.org/), LLVM's linker, as the default linker for Rust and Nim packages.
 It is significantly faster than GNU `ld` and, since the Rust toolchain is built around LLVM, more reliable for Rust builds than other alternative linkers.
-You MAY enable it in C/++ projects by adding `-fuse-ld=lld` in `CFLAGS`/`CXXFLAGS`/`LDFLAGS`. 
+You MAY enable it in C/++ projects by adding `-fuse-ld=lld` in `CFLAGS`/`CXXFLAGS`/`LDFLAGS`.
 You can do this by adding `%global _pkg_extra_ldflags -fuse-ld=lld` in your spec.
 
 `lld` is enabled by default for Rust packages on Fedora via the `%__terra_use_lld` macro in `anda-srpm-macros`. `lld` is also preinstalled in the builders (see [terrapkg/builder](https://github.com/terrapkg/builder)).
@@ -96,7 +96,7 @@ Terra's `anda-srpm-macros` currently provides the following <Code code={`BuildSy
 ## Shell Completions
 
 - Each shell completion file SHOULD be in its own subpackage.
-- SHOULD use the [`%pkg_completion` macro](/contributing/srpm#pkg_completion).
+- SHOULD use the [`%pkg_completion` macro](/contributing/macros/terra#pkg_completion).
   - Currently supported shell completions:
     - bash
     - elvish
@@ -106,7 +106,7 @@ Terra's `anda-srpm-macros` currently provides the following <Code code={`BuildSy
 
 ## Development and Shared Libraries
 
-You SHOULD try to use the [`%pkg_devel_files`, `%pkg_libs_files` and `%pkg_static_files` macros](/contributing/srpm#subpackages).
+You SHOULD try to use the [`%pkg_devel_files`, `%pkg_libs_files` and `%pkg_static_files` macros](/contributing/macros/terra#subpackages).
 
 Shared library packages SHOULD be suffixed with <Code code={`-libs`} lang={RPMSpec} inline />.
 These packages SHOULD NOT contain anything **except**:
@@ -216,7 +216,7 @@ To install the `.desktop` file:
 3. Install it
 4. List it in the <Code code={`%files`} lang={RPMSpec} inline /> section
 
-It is RECOMMENDED to use the [`%_appsdir` macro](/contributing/srpm#_appsdir) instead of `%_datadir/applications/`, and to use the [`%desktop_file_install` macro](/contributing/srpm#desktop_file_install).
+It is RECOMMENDED to use the [`%_appsdir` macro](/contributing/macros/terra#_appsdir) instead of `%_datadir/applications/`, and to use the [`%desktop_file_install` macro](/contributing/macros/terra#desktop_file_install).
 With [NeoHtop package] as the example:
 
 ```rpmspec
@@ -291,7 +291,7 @@ You SHOULD use our Git submodule tooling if a project uses submodules.
 
 ### Generating the submodule lines
 
-You MAY use [`getsubmodules`](https://github.com/terrapkg/cli-tools/blob/main/getsubmodules.sh) to list a project's submodules at a tag or commit. You can use it by installing `terra-cli-tools` from Terra. 
+You MAY use [`getsubmodules`](https://github.com/terrapkg/cli-tools/blob/main/getsubmodules.sh) to list a project's submodules at a tag or commit. You can use it by installing `terra-cli-tools` from Terra.
 It prints the <Code code={`%global`} lang={RPMSpec} inline />, <Code code={`Source`} lang={RPMSpec} inline /> and <Code code={`%submodule_setup`} lang={RPMSpec} inline /> lines described below, plus the `rpm.submodules()` line for your update script:
 
 ```sh
@@ -359,7 +359,7 @@ If a submodule source's filename does not contain the commit, you MAY use <Code 
 
 In this case, the source would be <Code code={`Source12`} lang={RPMSpec} inline />.
 
-See the [`%submodule_setup` macro](/contributing/srpm#submodule_setup)'s documentation.
+See the [`%submodule_setup` macro](/contributing/macros/terra#submodule_setup)'s documentation.
 
 ### Notes
 
@@ -367,7 +367,7 @@ See the [`%submodule_setup` macro](/contributing/srpm#submodule_setup)'s documen
 
 If you need to apply a patch that touches files in a submodule, you MUST use <Code code={`%autosetup -N`} lang={RPMSpec} inline />, then run <Code code={`%submodule_setup`} lang={RPMSpec} inline /> for each submodule, then run <Code code={`%autopatch`} lang={RPMSpec} inline />.
 
-If your project requires a git clone layout (for example, if it uses the current checkout's HEAD for the current commit hash), you MUST use <Code code={`%git_clone`} lang={RPMSpec} inline /> instead. See the [`%git_clone` macro](/contributing/srpm#git_clone) documentation.
+If your project requires a git clone layout (for example, if it uses the current checkout's HEAD for the current commit hash), you MUST use <Code code={`%git_clone`} lang={RPMSpec} inline /> instead. See the [`%git_clone` macro](/contributing/macros/terra#git_clone) documentation.
 
 ## Usage of %elifarch
 

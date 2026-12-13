@@ -116,13 +116,29 @@ export default defineConfig({
                   ],
                 },
                 {
+                  label: "Terra RPM Macros",
+                  items: [
+                    { label: "General Purpose", slug: "contributing/macros/terra" },
+                    { label: "Assembly", slug: "contributing/macros/asm" },
+                    { label: "Go", slug: "contributing/macros/go" },
+                    { label: "Haskell (Cabal)", slug: "contributing/macros/haskell" },
+                    { label: "HolyC", slug: "contributing/macros/holyc" },
+                    {
+                      label: "JavaScript, TypesScript, and Webapps",
+                      slug: "contributing/macros/js-ts",
+                    },
+                    { label: "Nim", slug: "contributing/macros/nim" },
+                    { label: "Rust", slug: "contributing/macros/rust" },
+                    { label: "Zig", slug: "contributing/macros/zig" },
+                  ],
+                },
+                {
                   label: "Special Guidelines",
                   items: ["contributing/appstream"],
                 },
               ],
             },
             { label: "Autoupdating Packages", slug: "contributing/autoupdate" },
-            { label: "Custom RPM Macros", slug: "contributing/srpm" },
           ],
         },
         {

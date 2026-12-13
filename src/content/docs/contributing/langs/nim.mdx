@@ -31,7 +31,7 @@ For the official Nim language documentation, [see here](https://nim-lang.org/doc
 
 - You SHOULD add (at least!) the following build dependencies to your spec file:
   - <Code code={`BuildRequires: nim`} lang={RPMSpec} inline />
-- You SHOULD use our [Nim macros](/contributing/srpm#nim).
+- You SHOULD use our [Nim macros](/contributing/macros/nim).
 
 In most cases, use `nimble` to download dependencies in <Code code={`%prep`} lang={RPMSpec} inline />,
 then <Code code={`%build`} lang={RPMSpec} inline /> with `nim`, e.g.[^1]:
