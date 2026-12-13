@@ -35,7 +35,7 @@ For the official Zig language documentation, [see here](https://ziglang.org/lear
 - For these reasons, you SHOULD refer to upstream guidance when packaging Zig projects.
 - If any of the scenarios above apply, you MAY use `%zig_build_target` with appropriate flags instead of `%zig_build`. You however SHOULD use `%zig_build` instead if none of the above apply.
   - If using <Code code={`%zig_build_target`} lang={RPMSpec} inline />, you SHOULD add <Code code={`BuildRequires: anda-srpm-macros`} lang={RPMSpec} inline /> to your spec.
-  - For more information on `%zig_build_target`, please see its documentation on our [macros page](/contributing/srpm#zig_build_target).
+  - For more information on `%zig_build_target`, please see its documentation on our [macros page](/contributing/macros/zig#zig_build_target).
 
 Regardless of build macro in use, they should be used in either the <Code code={`%build`} lang={RPMSpec} inline /> or <Code code={`%install`} lang={RPMSpec} inline /> section depending on how the project is built (as some can be built directly into root by setting the <Code code={`DESTDIR=%{buildroot}`} lang={RPMSpec} inline /> variable).
 

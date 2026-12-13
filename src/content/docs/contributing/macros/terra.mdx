@@ -1,0 +1,832 @@
+---
+title: "Terra Macros"
+description: "Documentation on the macros included in the anda-srpm-macros package, available in all Terra packages"
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import { Code } from "astro:components";
+import { SearchTerra } from "@/components/mdx/searchterra";
+import RPMSpec from "@/components/spec.json";
+
+Terra provides custom RPM and SRPM macros to ease packaging and better integrate our workflow. Please use these macros when possible when contributing to Terra.
+
+These are provided in the `anda-srpm-macros` package.
+
+You may need to refer to the [Terra packaging guidelines](/contributing/guidelines) for non-macro related Terra guidelines.
+If you're looking for documentation on our MetaInfo macros, check that out [here](/contributing/appstream).
+
+If you would like to contribute to these macros, check out the [macros repository](https://github.com/terrapkg/srpm-macros).
+
+For upstream macros available in Fedora/Terra, check out our unofficial [macros list](https://developer.fyralabs.com/rpm/macros).
+
+<Aside>
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL
+  NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED",  "MAY", and
+  "OPTIONAL" in this document are to be interpreted as described in
+  [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
+  [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+</Aside>
+<Aside title="Macro Argument Syntax" icon="pencil">
+  All macro flags followed by `<…>` REQUIRE an argument passed to them.<br />
+  All macro flags followed by `[…]` MAY have an argument passed to them.<br />
+  All macro flags with `<#>` or `[#]` take only numbers as arguments.<br />
+  Additionally, if there is no space between the flag `<…>`/`<#>` or `[…]`/`[#]`, you MUST NOT have a space between the flag and the argument passed to it.<br />
+  Conversely, if there *is* a space you SHOULD assume the flag needs a space between them.
+</Aside>
+
+## Directories
+
+These macros define certain system directories, and SHOULD be used in place of the raw directory path.
+
+### %_appsdir
+
+Expands to: <Code code={`%_datadir/applications`} lang={RPMSpec} inline /> or <Code code={`/usr/share/applications`} lang={RPMSpec} inline />
+
+This may seem like a directory to place the application itself into, but this directory is used for application's `.desktop` files.
+
+<SearchTerra macroname="_appsdir" />
+
+### %_bun_cache_dir
+
+The directory where Bun cache files are stored in.
+
+Expands to: <Code code={`%{_bun_home}/install/cache`} lang={RPMSpec} inline />
+
+Used for [Bun macros](#bun).
+
+<SearchTerra macroname="_bun_cache_dir" />
+
+### %_bun_home
+
+The directory where Bun files are stored in.
+Unfortunately, Bun doesn't actually have a way to enforce this yet.
+However the proposed environment variable is `$BUN_HOME`, so we have this for the future.
+
+Expands to: <Code code={`%{rpmbuilddir}/.bun`} lang={RPMSpec} inline />
+
+Used for [Bun macros](#bun).
+
+<SearchTerra macroname="_bun_home" />
+
+### %_cargo_home
+
+Set by our [Cargo prep macros](#rust).
+
+We set this specifically because in online builds if the directory is manually changed as a build step (such as multi Crate repo projects), the Crates could be redownloaded during build and slow down build times. Tools like Tauri also read `.cargo` differently because they change the current working directory.
+
+Expands to: <Code code={`%{rpmbuilddir}%{?buildsubdir:/%{buildsubdir}}/.cargo`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_cargo_home" />
+
+### %_deno_dir
+
+The directory that Deno's files and cache are stored in.
+
+Expands to: <Code code={`%{rpmbuilddir}/.deno`} lang={RPMSpec} inline />
+
+Used for [Deno macros](#deno).
+
+<SearchTerra macroname="_deno_dir" />
+
+### %_deno_install_root
+
+Directory where Deno installs dependency packages.
+
+Expands to: <Code code={`%{_deno_dir}/bin`} lang={RPMSpec} inline />
+
+Used for [Deno macros](#deno).
+
+<SearchTerra macroname="_deno_install_root" />
+
+### %_dracut_confdir
+
+The directory where Dracut config provided by system packages should be installed to.
+
+Expands to: <Code code={`%{_prefix}/lib/dracut/dracut.conf.d`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_dracut_confdir" />
+
+### %elvish_completions_dir
+
+Expands to: <Code code={`%_datadir/elvish/lib/completions`} lang={RPMSpec} inline />
+
+Used in [`%pkg_completion`](#pkg_completion), or manually when `%pkg_completion` cannot be used.
+
+<SearchTerra macroname="elvish_completions_dir" />
+
+### %fish_functions_dir
+
+Expands to: <Code code={'/usr/share/fish/vendor_functions.d'} lang={RPMSpec} inline />
+
+<SearchTerra macroname="fish_functions_dir" />
+
+### %_gnomeextensionsdir
+
+Expands to: <Code code={`%{_datadir}/gnome-shell/extensions%{?uuid:/%{uuid}}`} lang={RPMSpec} inline />
+
+<Aside>
+`%{uuid}` is usually defined in gnome-shell-extension packages. if the macro is defined in your spec file (`%global uuid PKG-UUID`), it will be appended to the path upon expansion as: `%{_datadir}/gnome-shell/extensions/%{uuid}`.<br />
+Otherwise, it will expand without `%{uuid}`, as: `%{_datadir}/gnome-shell/extensions`.<br />
+Note that you SHOULD then add the extension's UUID after this macro.
+</Aside>
+
+<SearchTerra macroname="_gnomeextensionsdir" />
+
+### %_xdg_autostartdir
+
+Expands to: <Code code ={`%{sysconfdir}/xdg/autostart`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_xdg_autostartdir" />
+
+### %_bootdir
+
+Expands to: <Code code ={`/boot`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_bootdir" />
+
+### %_grubdir
+
+Expands to: <Code code ={`%_bootdir/grub2`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_grubdir" />
+
+### %_grubthemedir
+
+Expands to: <Code code ={`%_grubdir/themes`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_grubthemedir" />
+
+### %_hicolordir
+
+Expands to: <Code code={`%_iconsdir/hicolor`} lang={RPMSpec} inline /> or <Code code={`/usr/share/icons/hicolor`} lang={RPMSpec} inline />
+
+The directory that SHOULD be used when installing application `.png` files. Note that you then MUST install the (typically app icon) file to the `apps` folder within the fixed-size directory in <Code code={`%_hicolordir`} lang={RPMSpec} inline />.
+
+For example:
+
+```bash
+# Lets say package 'foo' has a 16x16 and 64x64 .png
+install -Dm644 icons/16x16.png %{buildroot}%{_hicolordir}/16x16/apps/%{name}.png
+install -Dm644 icons/64x64.png %{buildroot}%{_hicolordir}/64x64/apps/%{name}.png
+```
+
+If the file is an `.svg`, use the [`%_scalableiconsdir`](#_scalableiconsdir).
+
+<SearchTerra macroname="_hicolordir" />
+
+### %_kf6_appsdir
+
+Expands to: <Code code={`%_datadir/applications`} lang={RPMSpec} inline />
+
+The directory that SHOULD be used when installing desktop `.desktop` files from a package using the Kf6 (KDE Framework 6).
+
+<SearchTerra macroname="_kf6_appsdir" />
+
+### %_npm_cache_dir
+
+Expands to: <Code code={`%{rpmbuilddir}/.npm`} lang={RPMSpec} inline />
+
+Used with [JavaScript package manager macros](#javascript-package-managers), especially [NPM macros](#npm).
+
+<SearchTerra macroname="_npm_cache_dir" />
+
+### %nushell_completions_dir
+
+Expands to: <Code code={`%_datadir/nushell/vendor/autoload`} lang={RPMSpec} inline />
+
+Used in [`%pkg_completion`](#pkg_completion), or manually when `%pkg_completion` cannot be used.
+
+<SearchTerra macroname="nushell_completions_dir" />
+
+### %_nvm_dir
+
+The location in the <Code code={`%{rpmbuilddir}`} lang={RPMSpec} inline /> what will be passed to <Code code={`$NVM_DIR`} lang={RPMSpec} inline />, which is where vendored Node.js installs and cache are stored.
+
+Expands to: <Code code={`%{rpmbuilddir}/.nvm`} lang={RPMSpec} inline />
+
+Only used for for [`%{__nvm}`](#__nvm).
+
+<SearchTerra macroname="_nvm_dir" />
+
+### %_pkgconfigdir
+
+Expands to: <Code code={`%{_libdir}/pkgconfig`} lang={RPMSpec} inline />
+
+Used in the <Code code={`%files`} lang={RPMSpec} inline /> section.
+
+<SearchTerra macroname="_pkgconfigdir" />
+
+### %_pnpm_home
+
+The directory where PNPM files and cache are stored.
+
+Expands to: <Code code={`%{rpmbuilddir}/.pnpm`} lang={RPMSpec} inline />
+
+Used for [PNPM macros](#pnpm).
+
+<SearchTerra macroname="_pnpm_home" />
+
+### %_pnpm_store
+
+The directory where JavaScript modules installed by PNPM usually go. This will usually not be produced when using PNPM as a build tool, but exists for rare builds it may be created in.
+
+Expands to: <Code code={`%{_pnpm_home}/store`} lang={RPMSpec} inline />
+
+Used for [PNPM macros](#pnpm).
+
+<SearchTerra macroname="_pnpm_store" />
+
+### %rpmbuilddir
+
+This macro exists because Terra supports EL distributions (Red Hat Enterprise Linux, Alma Linux, etc.) which currently have an RPM version from before the <Code code={`%{builddir}`} lang={RPMSpec} inline /> change to address issues [like this](https://github.com/rpm-software-management/rpm/issues/3151).
+
+One, albeit clunky, solution is to define <Code code={`%{builddir}`} lang={RPMSpec} inline /> manually as <Code code={`%{_builddir}`} lang={RPMSpec} inline /> in specs targeting distros with different versions of RPM where one has a version older than 4.20. We have this macro instead to make the process easier without overriding any builtin RPM macros. For more information on this solution, see [these](https://github.com/rpm-software-management/rpm/issues/3151#issuecomment-2154550735) [comments](https://github.com/rpm-software-management/rpm/issues/3151#issuecomment-2154639192) on the issue linked above.
+
+This macro is subject to deprecation once all EL distributions with an RPM version older than 4.20 are end-of-life (likely when EL10 is end-of-life), or in the event we can no longer support EL distributions this old.
+
+Expands to: <Code code={`%{?builddir}%{?!builddir:%{_builddir}}`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="rpmbuilddir" />
+
+### %_rustup_home
+
+This macro is set by `%rustup_nightly`.
+
+It sets a specific location for Rustup install files so the toolchain information is never potentially lost during different build steps and to keep files out of `$HOME`.
+
+Expands to: <Code code={`%{rpmbuilddir}/.rustup`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="_rustup_home" />
+
+### %_scalableiconsdir
+
+Expands to: <Code code={`%_hicolordir/scalable/apps`} lang={RPMSpec} inline /> or <Code code={`/usr/share/icons/hicolor/scalable/apps`} lang={RPMSpec} inline />
+The directory that SHOULD be used when installing application `.svg` files to.
+You do not need to specify any folders for this macro, the file can be added to the end of this macro.
+For example:
+
+```bash
+install -Dm644 icons/%{name}.svg %{buildroot}%{_scalableiconsdir}/%{name}.svg
+```
+
+If the file is a `.png`, use [`%_hicolordir`](#_hicolordir).
+
+<SearchTerra macroname="_scalableiconsdir" />
+
+### %_yarn_cache_dir
+
+The directory where Yarn cache files are stored in.
+
+Expands to: <Code code={`%{rpmbuilddir}/.yarn`} lang={RPMSpec} inline />
+
+Used for [Yarn macros](#yarn).
+
+<SearchTerra macroname="_yarn_cache_dir" />
+
+### %zsh_functions_dir
+
+Expands to: <Code code={'/usr/share/zsh/site-functions'} lang={RPMSpec} inline />
+
+<SearchTerra macroname="zsh_functions_dir" />
+
+## Desktop File Macros
+
+These are macros used for working with [.desktop files](https://specifications.freedesktop.org/desktop-entry/latest).
+
+### %__desktop_file_edit
+
+Expands to: <Code code={`/usr/bin/desktop-file-edit`} lang={RPMSpec} inline />
+Note that this should be used only when [%desktop_file_edit](#desktop_file_edit) can not be used, and that the flags listed for `%desktop_file_edit` will not work.
+
+<SearchTerra macroname="__desktop_file_edit" />
+
+### %__desktop_file_install
+
+Expands to: <Code code={`/usr/bin/desktop-file-install`} lang={RPMSpec} inline />
+Note that this should be used only when [%desktop_file_install](#desktop_file_install) can not be used, and that the flags listed for `%desktop_file_install` will not work.
+
+<SearchTerra macroname="__desktop_file_install" />
+
+### %__desktop_file_validate
+
+Expands to: <Code code={`/usr/bin/desktop-file-validate`} lang={RPMSpec} inline />
+Note that this should be used only when [%desktop_file_validate](#desktop_file_validate) can not be used, and that the flags listed for `%desktop_file_validate` will not work.
+
+<SearchTerra macroname="__desktop_file_validate" />
+
+### %desktop_file_edit
+
+SHOULD be used if you for any reason need to edit a .desktop file a build has already installed.
+
+Available flags:
+- `-f <…>`: MAY be used to specify the file, but is actually OPTIONAL if you list the file path after the macro and all other flags.
+- `-k <…>`: List the "keys" to change (Exec, Icon, etc.). Comma separated for multiple keys.
+- `-v <…>`: List the "values" to set for keys you are changing. Comma separated for multiple keys. MUST be listed in the same corresponding order the keys are listed in.
+- `-u <…>`  MAY be used to set either `%u` or `%U` in the desktop file. If using this you MUST NOT use `u` as a macro name for any reason.
+  - <Code code={`%u`} lang={RPMSpec} inline /> means that a desktop file can only read one URL at a time, <Code code={`%U`} lang={RPMSpec} inline /> means that it can read multiple at a time. These are what are known as [exec keys](https://specifications.freedesktop.org/desktop-entry/latest/exec-variables.html).
+  - Defer to what the desktop file originally contained if you are unsure which to use.
+
+<Aside type="caution">
+  Keys and values MUST be listed in corresponding order.<br />
+  This means if your first key is `Exec` the first value MUST be what `Exec` should be set to.
+</Aside>
+
+Example usage:
+```rpmspec
+%desktop_file_edit -k Exec,Icon -v pkg,pkgicon -u %u -f /path/to/file.desktop
+```
+
+<SearchTerra macroname="desktop_file_edit" />
+
+### %desktop_file_install
+
+SHOULD be used to install a .desktop file.
+
+Available flags:
+- `-f <…>`: MAY be used to specify the file, but is actually OPTIONAL if you list the file path after the macro and all other flags.
+- `-k <…>`: List the "keys" to change (Exec, Icon, etc.). Comma separated for multiple keys.
+- `-v <…>`: List the "values" to set for keys you are changing. Comma separated for multiple keys. MUST be listed in the same corresponding order the keys are listed in.
+  - Example: `%desktop_file_install -k Exec -v /usr/bin/pkg /path/to/filetoedit.desktop`
+- `-u <…>`  MAY be used to set either `%u` or `%U` in the desktop file. If using this you MUST NOT use `u` as a macro name for any reason.
+  - <Code code={`%u`} lang={RPMSpec} inline /> means that a desktop file can only read one URL at a time, <Code code={`%U`} lang={RPMSpec} inline /> means that it can read multiple at a time. These are what are known as [exec keys](https://specifications.freedesktop.org/desktop-entry/latest/exec-variables.html).
+  - Defer to what the desktop file originally contained if you are unsure which to use.
+
+<Aside type="caution">
+  Keys and values MUST be listed in corresponding order.<br />
+  This means if your first key is `Exec` the first value MUST be what `Exec` should be set to.
+</Aside>
+
+Example usage:
+```rpmspec wrap=true
+%desktop_file_install -k Exec,Icon -v pkg,pkgicon -u %u -f path/to/file.desktop
+```
+
+<SearchTerra macroname="desktop_file_install" />
+
+### %desktop_file_validate
+
+SHOULD be used if you for any reason need to edit a .desktop file a build has already installed.
+
+Available flags:
+- `-f <…>`: MAY be used to specify the file, but is actually OPTIONAL if you list the file path after the macro.
+
+Example usage:
+```rpmspec
+%desktop_file_validate -f path/to/file.desktop
+```
+
+<SearchTerra macroname="desktop_file_validate" />
+
+### %update_desktop_database
+
+A post/postun script to update the .desktop database on install/uninstall of the package. Is most likely not necessary for most things.
+
+Expands to: <Code code={`%{__update_desktop_database} --quiet || :`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="update_desktop_database" />
+
+## Subpackages
+
+These macros assist with packages that require certain subpackage types.
+For example, some packages will build application and library files. Using <Code code={`%pkg_devel_files`} lang={RPMSpec} inline /> will greatly help you in making the library files (`-devel`) subpackage.
+More information on subpackages can be found on the [Fedora Packaging Guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/#_mixed_use_packages).
+
+### %files_libs
+
+This macro creates library subpackages and installs the library files.
+This is only for use in the [`%pkg_devel_files` macro](#pkg_devel_files).
+
+<SearchTerra macroname="files_libs" />
+
+### %pkg_completion
+
+This macro creates shell completion subpackages and installs the shell completion files.
+This macro SHOULD be used if your package provides shell completion files.
+Use the below flags according to the shell completion files your package uses:
+
+```
+-B: bash (but the completion file doesn't have `.bash` extension)
+-b: bash
+-e: elvish
+-f: fish
+-N: nushell
+-z: zsh
+```
+
+For specifying the name (the default will be your `%name`) of the shell completion subpackages (if needed):
+```
+-n pkgname
+```
+
+Can also pass `cmd1`, etc. as the commands the completion files are for.
+
+Example using all flags:
+```rpmspec
+%pkg_completion -BbefNz -n pkgname cmd1 cmd2 ...
+```
+
+A good example spec that uses this macro is [yadm](https://github.com/terrapkg/packages/blob/d861164790b3d77f5ee094d303de2dfc3299ef8b/anda/devs/yadm/yadm.spec#L22).
+This spec creates these packages:
+
+```bash
+yadm-x.x.x-x.fcxx.noarch.rpm - contains all core package files.
+yadm-bash-completion-x.x.x-x.fcxx.noarch.rpm - contains `/usr/share/bash-completion/completions/yadm`
+yadm-fish-completion-x.x.x-x.fcxx.noarch.rpm - contains `/usr/share/fish/vendor_completions.d/yadm.fish`
+yadm-zsh-completion-x.x.x-x.fcxx.noarch.rpm - contains `/usr/share/zsh/site-functions/_yadm`
+```
+
+<SearchTerra macroname="pkg_completion" />
+
+### %pkg_devel_files
+
+Set the summary & description, then find development files and install them to a subpackages `%files`.
+SHOULD be used in place of manually creating `-devel` subpackages.
+<Aside type="caution">
+  You still need to define a `%package devel`, and then use this macro below that.
+</Aside>
+For example:
+
+```rpmspec
+%package devel
+# generates Summary:, %description devel and the file lists
+# -n <pkgname>: name of the devel package
+# -N <mainpkg>: name of the main package
+# -r: do not require the base package (should not be used unless necessary)
+%pkg_devel_files
+```
+
+If `-r` is passed, you MUST install a license file in the subpackage.
+
+<SearchTerra macroname="pkg_devel_files" />
+
+### %pkg_static_files
+
+Set the summary & description, then find static libraries.
+SHOULD be used in place of manually creating `-static` subpackages.
+<Aside type="caution">
+  You still need to define a `%package static`, and then use this macro below that.
+</Aside>
+For example:
+
+```rpmspec
+%package static
+# -n <pkgname>: name of the static package
+# -N <mainpkg>: name of the main package
+# -r: do not require the -devel package
+%pkg_static_files
+```
+
+If `-r` is passed, you MUST install a license file in the subpackage.
+
+<SearchTerra macroname="pkg_static_files" />
+
+### %pkg_libs_files
+
+Set the summary & description, then find dynamic library files (will be placed as `%_libdir/*.so.*`).
+SHOULD be used in place of manually creating `-libs` subpackages.
+<Aside type="caution">
+  You still need to define a `%package libs`, and then use this macro below that.
+</Aside>
+For example:
+
+```rpmspec
+%package libs
+# -n <pkgname>: name of the static package
+# -N <mainpkg>: name of the main package
+%pkg_static_files
+```
+
+<SearchTerra macroname="pkg_libs_files" />
+
+## Miscellaneous
+
+General macros that do not fit into a specific category.
+
+### %evr
+
+Used for declaring how a package interacts with others, such as, in a <Code code={`Requires:`} lang={RPMSpec} inline /> or <Code code={`Obsoletes:`} lang={RPMSpec} inline /> tag.
+For example, <Code code={`Requires: %{name} = %{evr}`} lang={RPMSpec} inline />.
+Expands to: `%{?epoch:%{epoch}:}%{version}-%{release}`.
+Real package examples:
+
+<Code code={`Requires:`} lang={RPMSpec} inline /> example:
+
+```rpmspec
+BuildRequires:  pkgconfig(pkgconf)
+BuildRequires:  pkgconfig(zlib)
+BuildRequires:  pkgconfig(openssl)
+BuildRequires:  pkgconfig(libarchive) >= 3.3.3
+Requires:       %}name}-lib = %{evr}
+```
+
+<Code code={`Recommends:`} lang={RPMSpec} inline /> example:
+
+```rpmspec
+Name:           rnote
+License:        GPL-3.0
+Recommends:     rnote-cli = %evr
+```
+
+<Code code={`Provides:`} lang={RPMSpec} inline /> example:
+
+```rpmspec
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Provides:		%{realname}-devel = %{evr}
+Conflicts:		%{realname}-devel
+```
+
+<SearchTerra macroname="evr" />
+
+### %submodule_setup
+
+Places the files from a submodule's source into the provided path. Useful for projects with Git submodules. A path for the submodule MUST be passed to this macro.
+A source number MAY be passed to this macro following `-s`. This macro matches the path with the source of a submodule using its defined variable, where the variable MUST be named
+`submodule_` followed by the submodule's path, with every character that isn't a letter or digit replaced by an underscore (`lib/expected-lite` becomes `submodule_lib_expected_lite`). Example usage in a spec:
+
+```rpmspec
+%global submodule_lib_libcommuni 9dc0de7c91d362abc431f680dd94e81eadf41622
+%global submodule_lib_signals    d5fdf0e823a6cd3153e5982ec9aa40f737f59b21
+---
+Source0:  %{url}/archive/v%{version}/chatterino7-%{version}.tar.gz
+Source1:  https://github.com/Chatterino/libcommuni/archive/%{submodule_lib_libcommuni}.tar.gz
+Source2:  https://github.com/pajlada/signals/archive/%{submodule_lib_signals}.tar.gz
+---
+%prep
+%autosetup -n chatterino7-%{version}
+%submodule_setup lib/libcommuni
+%submodule_setup lib/signals
+```
+
+Example using `-s`:
+
+```rpmspec
+Source0:  %{url}/archive/v%{version}/chatterino7-%{version}.tar.gz
+Source1:  https://github.com/Chatterino/libcommuni/archive/%{submodule_lib_libcommuni}.tar.gz
+Source2:  https://github.com/pajlada/signals/archive/%{submodule_lib_signals}.tar.gz
+Source3:  https://github.com/example/foo/releases/download/v1.2.0/foo-1.2.0.tar.gz
+---
+%prep
+%autosetup -n chatterino7-%{version}
+%submodule_setup lib/libcommuni
+%submodule_setup lib/signals
+%submodule_setup -s 3 third_party/foo
+```
+
+As a note, this macro only handles tarballs (such as `.tar.gz`, `.tar.xz` and `.tar.zst`), not `.zip` files. Additionally, if you need to apply a patch that touches files in a submodule, you MUST use <Code code={`%autosetup -N`} lang={RPMSpec} inline />,
+then run <Code code={`%submodule_setup`} lang={RPMSpec} inline /> for each submodule, then run <Code code={`%autopatch`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="submodule_setup" />
+
+### %git_clone
+
+Downloads the source code via `git clone`, and passes useful (in this situation) flags such as`--depth 1`, `-q`, `--recursive-submodules`, and `-j${RPM_BUILD_NCPUS}`.
+A git URL and a <Code code={`%{version}`} lang={RPMSpec} inline /> or <Code code={`%{commit}`} lang={RPMSpec} inline /> MAY be passed to this macro.
+Below is an example of how a spec that tracks version tags from a GitHub repo, and needs to git clone, the source could handle this:
+
+```rpmspec
+Version:        0.8.0
+---
+URL:            https://github.com/ethangreen-dev/lovely-injector
+---
+%prep
+%git_clone %{url} v%{version}
+```
+
+Below is an example of how a spec that tracks the latest commit from a GitHub repo, and needs to Git clone the source could handle this:
+
+```rpmspec
+%global commit 9417838c91aab6088778089b9a3e8330bca53fbd
+---
+URL:           https://github.com/ad-oliviero/uwufetch
+---
+%prep
+%git_clone %{url} %{commit}
+```
+
+`%git_clone` SHOULD only be used when the upstream project expects a Git environment (e.g., if the build process uses the current checkout's HEAD as the commit hash).
+
+It is RECOMMENDED to still fetch and include a source tarball via the spec sources even if it is not used so that the source RPM is not empty.
+
+<SearchTerra macroname="git_clone" />
+
+### %go_task
+
+Expands to: `go-task --parallel --concurrency %{?_smp_build_ncpus} --verbose --yes`
+SHOULD be used in place of `go-task` if using Go Task.
+
+<SearchTerra macroname="go_task" />
+
+## Unused in Spec Files
+
+These macros are ONLY used by other macros in their expansion processes, as programmed [here](https://github.com/terrapkg/srpm-macros).
+These are documented ONLY for development and completion sake.
+
+### %__anda_develfiles
+
+Expands to: <Code code={`%_anda_srpm_macros_dir/find-develinfo.sh %buildroot > anda-develfiles.list`} lang={RPMSpec} inline />
+Used as a macro within [`%pkg_devel_files`](#pkg_devel_files).
+
+### %__anda_libsfiles
+
+Expands to: <Code code={`%_anda_srpm_macros_dir/find-libsinfo.sh %buildroot > anda-libsfiles.list`} lang={RPMSpec} inline />
+Used as a macro within [`%pkg_libs_files`](#pkg_libs_files).
+
+### %_anda_srpm_macros_dir
+
+Expands to: `/usr/libexec/anda-srpm-macros`
+Anda directory for scripts such as `find-develinfo.sh` used by <Code code={`%__anda_develfiles`} lang={RPMSpec} inline />, which is used in [`%pkg_devel_files`](#pkg_devel_files).
+
+### %__anda_staticfiles
+
+Expands to: <Code code={`%_anda_srpm_macros_dir/find-staticinfo.sh %buildroot > anda-staticfiles.list`} lang={RPMSpec} inline />
+Creates anda-staticfiles.list file in <Code code={`%{buildroot}`} lang={RPMSpec} inline /> to be used by [`%pkg_static_files`](#pkg_static_files).
+
+### %__build_flags_lang_hc
+
+Default flags to be used for HolyC.
+
+Expands to: `-O -Werror=format-security -fPIC --target="%{__hcc_target_platform}" --install-dir="%{__hcc_install_prefix}"`
+
+### %__update_desktop_database
+
+Expands to: <Code code={`/usr/bin/update-desktop-database`} lang={RPMSpec} inline />
+This is not used as there is no reason not to use `%update_desktop_database`.
+
+### %desktop_file_args
+
+This macro is created when using the `-F` option in `%electron_install`. It's used to pass the appropriate Exec arguments to `desktop-file-install` and has no other use.
+
+### %is_electron_bundled
+
+Expands to <Code code={`%bcond bundled_electron %["%{name}" != "electron"]`} lang={RPMSpec} inline />
+A functional macro that tells other macros if Electron is bundled or if the package being worked with is Electron itself. Used by [`%electronmeta`](#electronmeta) and [`%electron_license`](#electron_license).
+
+### %__tauri_common_opts
+
+Common opts passed to Tauri. Used by macros which call Tauri.
+
+### %terra_rustflags
+
+This macro simply appends the [lld linker arguments](/contributing/guidelines#usage-of-the-lld-linker) onto the `%build_rustflags` macro. It should not need to be manually used as `%build_rustflags` will be appended automatically when using `%cargo_prep_online`.
+
+### BuildSystem Macros
+
+Macros used only to define Terra specific [`BuildSystem`](https://rpm-software-management.github.io/rpm/manual/buildsystem.html) macro definitions.
+
+#### terra_cargo
+
+##### %buildsystem_terra_cargo_prep
+
+Expands to:
+
+```rpmspec
+%autosetup -C -p1 \
+%cargo_prep_online %{*} \
+echo "Printing license summary for License field..." \
+%cargo_license_preamble_online
+```
+
+##### %buildsystem_terra_cargo_generate_buildrequires
+
+Expands to:
+
+```rpmspec
+%terra_cargo_generate_buildrequires %{*}
+```
+
+##### %buildsystem_terra_cargo_conf
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+##### %buildsystem_terra_cargo_build
+
+Expands to:
+
+```rpmspec
+%cargo_build_crate %{*}
+```
+
+##### %buildsystem_terra_cargo_install
+
+Expands to:
+
+```rpmspec
+%terra_cargo_install %{*}
+```
+
+##### %buildsystem_terra_cargo_check
+
+Expands to:
+
+```rpmspec
+%{?with_check:%cargo_test %{*}} %{!?with_check:%{nil}}
+```
+
+#### terra_cabal
+
+##### %buildsystem_terra_cabal_prep
+
+Expands to:
+
+```rpmspec
+%autosetup -C -p1 \
+%cabal_prep_online %{*} \
+echo "Printing license summary for License field..." \
+%cabal_license_preamble_online
+```
+
+##### %buildsystem_terra_cabal_generate_buildrequires
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+##### %buildsystem_terra_cabal_conf
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+##### %buildsystem_terra_cabal_build
+
+Expands to:
+
+```rpmspec
+%cabal_build_online %{*}
+```
+
+##### %buildsystem_terra_cabal_install
+
+Expands to:
+
+```rpmspec
+%cabal_install_bins_online %{*}
+```
+
+##### %buildsystem_terra_cabal_check
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+#### nimble
+
+##### %buildsystem_nimble_prep
+
+Expands to:
+
+```rpmspec
+%autosetup -C -p1 \
+%nimble_prep
+```
+
+##### %buildsystem_nimble_generate_buildrequires
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+##### %buildsystem_nimble_conf
+
+Expands to:
+
+```rpmspec
+%{nil}
+```
+
+##### %buildsystem_nimble_build
+
+Expands to:
+
+```rpmspec
+%nimble_build %{*}
+```
+
+##### %buildsystem_nimble_install
+
+Expands to:
+
+```rpmspec
+%nimble_install %{*}
+```
+
+##### %buildsystem_nimble_check
+
+Expands to:
+
+```rpmspec
+%{nil}
+```

@@ -1,0 +1,1153 @@
+---
+title: Javascript, Typescript, and Webapp Macros
+description: "How to use Terra Webapp macros."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import { Code } from "astro:components";
+import { SearchTerra } from "@/components/mdx/searchterra";
+import RPMSpec from "@/components/spec.json";
+
+<Aside>
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+  "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be
+  interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119)
+  and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+</Aside>
+
+<Aside title="Macro Argument Syntax" type="tip">
+  All macro flags followed by `<…>` REQUIRE an argument passed to them.<br />
+  All macro flags followed by `[…]` MAY have an argument passed to them.<br />
+  All macro flags with `<#>` or `[#]` take only numbers as arguments.<br />
+  Additionally, if there is no space between the flag `<…>`/`<#>` or `[…]`/`[#]`, you MUST NOT have a space between the flag and the argument passed to it.<br />
+  Conversely, if there *is* a space you SHOULD assume the flag needs a space between them.
+</Aside>
+
+These are macros to assist with the general packaging of applications that are written in JavaScript and/or use JavaScript runtimes such as Node.js or Bun.
+
+## Node.js
+
+Macros for using [Node.js](https://nodejs.org). These require the use of [Fedora Node.js macros](https://docs.fedoraproject.org/en-US/packaging-guidelines/Node.js/#_macros) in the `nodejs-packaging` package.
+
+### %__nvm
+
+Calls NVM (Node Version Manager) while setting <Code code={`$NVM_DIR`} lang="bash" inline />. Only used if vendoring Node.js.
+
+Expands to: <Code code={`/usr/bin/env NVM_DIR=%{_nvm_dir} /usr/bin/nvm`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__nvm" />
+
+### %vendor_nodejs
+
+This macro SHOULD only be used if Node.js packages available from the repos are not usable for some reason.
+
+Available flags:
+- `-v <…>` is REQUIRED for this macro to pass the version to NVM. This flag accepts a full version, the major for the latest of a major version of Node.js (e.g., `24`), or `node` to use the latest version of Node.js available.
+
+Usecase examples:
+- Fedora has not yet packaged the correct version of Node.js or the required version is older than what is supplied.
+  - This means that packaged Node modules will probably not meet their runtime requirements, but Electron apps may be fine.
+- EL does not yet have the correct version of Node.js.
+  - This poses the same concern as above.
+
+For this reason, whatever you are packaging SHOULD be tested locally upon a successful build to see if it has any runtime issues.
+
+What <Code code={`%vendor_nodejs`} lang={RPMSpec} inline /> does:
+1. Installs the desired Node.js version to <Code code={`%{_nvm_dir}`} lang={RPMSpec} inline />.
+1. Redefines <Code code={`%{__nodejs}`} lang={RPMSpec} inline /> to run the vendored version through NVM.
+1. Sets a <Code code={`%bcond`} lang={RPMSpec} inline /> to <Code code={`vendored_nodejs`} lang={RPMSpec} inline /> so other macros will use the vendored version.
+
+Vendored versions of NPM and NPX are subject to limitations in commands as they must be run through `exec`.
+
+<Aside>
+  You MUST add `nvm` as a build as a <Code code={`BuildRequires:`} lang={RPMSpec} inline /> if using this macro.
+</Aside>
+
+<SearchTerra macroname="vendor_nodejs" />
+
+## Node Modules
+
+Macros for packaging Node modules.
+
+### %npm_prep
+
+Prepare a Node module for build steps.
+
+Available flags:
+- `-n <…>` MUST be used to define <Code code={`%{npm_name}`} lang={RPMSpec} inline /> if it was not defined as a global macro.
+
+<SearchTerra macroname="npm_prep" />
+
+### %fetch_node_tests
+
+Fetch self-tests from a Git repo. MUST include all necessary test files and folders. If used, it SHOULD be placed in the <Code code={`%prep`} lang={RPMSpec} inline /> section.
+
+Available flags:
+- `-u <…>` MUST be used to define the URL if the one listed in the <Code code={`URL:`} lang={RPMSpec} inline /> tag for the package is not detectable as cloneable.
+
+All necessary test files and folders MUST be listed after the macro. Test folders MUST start with <Code code={`/`} lang={RPMSpec} inline />.
+
+Example usage:
+```rpmspec
+%prep
+%npm_prep
+%fetch_node_tests -u https://github.com/dev/module.git /tests .eslintrc
+```
+
+<SearchTerra macroname="fetch_node_tests" />
+
+### %npm_install
+
+Install a Node module to <Code code={`%{npm_sitelib}`} lang={RPMSpec} inline /> and symlink its executable.
+
+<Aside type="tip">
+  This macro sets the environment variable `$_js`. This environment variable has a very simple purpose: It is defined as `.js` if a Node module's executable ends in a `.js` extension.<br />
+  How this is used: If for any reason you need to execute a Node module itself as part of the build, you SHOULD do `/path/to/%{npm_name}$_js` after using `%npm_install`. `$_js` will expand to nothing if not defined and will expand to the `.js` extension if defined.
+</Aside>
+
+Real package example:
+```rpmspec
+%install
+%npm_install -s license-checker
+
+# Bootstrap the license fetching
+# Environment variable is one set during execution of %%npm_install
+./bin/%{npm_name}$_js --limitAttributes licenses --out LICENSE.modules
+```
+
+<SearchTerra macroname="npm_install" />
+
+### %node_self_test
+
+Runs self-defined tests on the Node module. This is not applicable for all Node modules. Also, not all tests (that are supported as Node modules) can use a wide variety of testing tools. For use in <Code code={`%check`} lang={RPMSpec} inline />.
+
+Available flags:
+- <Code code={`-R`} lang={RPMSpec} inline />: Direct duplicate of an <Code code={`-R`} lang={RPMSpec} inline /> flag. Project dependent.
+- <Code code={`-v`} lang={RPMSpec} inline />: Direct duplicate of a <Code code={`-v`} lang={RPMSpec} inline /> flag. Project dependent.
+
+You MUST use [`%fetch_node_tests`](#fetch_node_tests) first if using this.
+
+<SearchTerra macroname="node_self_test" />
+
+### %__npm_license_checker
+
+Expands to: `/usr/bin/license-checker`
+
+Runs the NPM `license-checker` command, documented [here](https://www.npmjs.com/package/license-checker-rseidelsohn).
+
+Example output:
+
+```
+/usr/bin/license-checker
+└─ @fyralabs/devdocs@@0.0.1
+   ├─ licenses: MIT
+   ├─ repository: https://github.com/FyraLabs/devdocs
+   ├─ publisher: Lleyton Gray
+   ├─ email: lleyton@fyralabs.com
+   ├─ path: /home/owen/Documents/Projects/devdocs
+   └─ licenseFile: /home/owen/Documents/Projects/devdocs/LICENSE
+```
+
+<SearchTerra macroname="__npm_license_checker" />
+
+### %npm_license
+
+Expands to: `/usr/bin/license-checker --limitAttributes licenses`
+
+This is similar to [`%__npm_license_checker`](#__npm_license_checker), but limits the output to only the license.
+
+Available flags:
+- `-o <…>` MAY be used as a shorthand for <Code code={`--out`} lang={RPMSpec} inline />.
+
+Example output:
+
+```
+/usr/bin/license-checker --limitAttributes licenses
+└─ @fyralabs/devdocs@@0.0.1
+   └─ licenses: MIT
+```
+
+SHOULD be used if packaging Node modules.
+
+Example usage:
+
+```rpmspec
+%{npm_license} --out LICENSE.modules
+```
+
+OR:
+
+```rpmspec
+%npm_license -o LICENSE.modules
+```
+
+The above would create a `LICENSE.modules` file which can then be packaged using <Code code={`%license LICENSE.modules`} lang={RPMSpec} inline />.
+
+<SearchTerra macroname="npm_license" />
+
+### %npm_license_summary
+
+Outputs a summary of the bundled licenses. Useful for determining what to put in the <Code code={`License:`} lang={RPMSpec} inline /> section for Node modules.
+
+Expands to: `%{__npm_license_checker} --summary`
+
+<SearchTerra macroname="npm_license_summary" />
+
+## JavaScript Package Managers
+
+These are macros for working with JavaScript package managers.
+
+<Aside>
+The JavaScript package manager cache directories are placed in [`%{rpmbuilddir}`](#rpmbuilddir) because <Code code={`$HOME`} lang="bash" inline /> can be different depending on if a build is in Mock or RPM Build.
+  - This is very important for consistent macro behavior as well as if the cache must be modified or deleted during build for any reason.
+All macros calling the package managers also call NPM environment variables because most of them are using build dependencies from the NPM Registry, some even wrap NPM commands with their own. This ensures consistent NPM behavior.
+</Aside>
+
+### NPM
+
+Macros for using [NPM](https://www.npmjs.com).
+It is REQUIRED to have <Code code={`BuildRequires: nodejs-npm`} lang={RPMSpec} inline />.
+
+For building webapps with NPM, see [%npm_build](#npm_build).
+
+#### %__npm_log_level
+
+Macro that sets the logging level for NPM. Defaults to `error` because NPM logs can fill the terminal quickly.
+
+If desired, it can be redefined to `silent`, `warn`, `notice`, `info`, `verbose`, or `silly`.
+
+<SearchTerra macroname="__npm_log_level" />
+
+#### %npm_common_envvars
+
+<Aside icon="pencil">
+  NPM environment variables written in uppercase will be **ignored** if the project sets different ones explicitly. This is intentional behavior which these macros do not override in order to avoid build issues. For more information, please see [this issue](https://github.com/npm/npm/issues/14528) in the original NPM GitHub repository.<br />
+  If for any reason you need to hardcode an environment override, use a flag passed to NPM or manually set the environment variable in all lowercase.<br />
+  For more information on NPM config flags and environment variables, please go [here](https://docs.npmjs.com/cli/v11/using-npm/config).
+</Aside>
+
+Expands to: `NPM_CONFIG_USERCONFIG=%{rpmbuilddir}/.npmrc NPM_CONFIG_GLOBALCONFIG=%{rpmbuilddir}/npmrc NPM_CONFIG_CACHE=%{_npm_cache_dir} NPM_CONFIG_LOGLEVEL=%{__npm_log_level} NPM_CONFIG_FUND=false NPM_CONFIG_UPDATE_NOTIFIER=false NO_UPDATE_NOTIFIER=1 NPM_CONFIG_COLOR=always NPM_CONFIG_INIT_MODULE=%{rpmbuilddir}/.npm-init.js`
+
+What these do:
+- Forces all configuration files into the <Code code={`%{rpmbuilddir}`} lang={RPMSpec} inline /> so they are easily locatable and to prevent attempting to write to the host file system for global config.
+- Sets the NPM log level to errors (previously `warn` but this included warnings irrelevant to builds or Node modules).
+- Disables funding notifications as this does not make sense to display in an automated build and causes log spam.
+- Disables update notifications since we are using a packaged version of NPM unless using <Code code={`%vendor_nodejs`} lang={RPMSpec} inline />.
+- Sets color to `always` for more easily readable logs.
+
+<SearchTerra macroname="npm_common_envvars" />
+
+#### %npm_config_opts
+
+Explicit NPM configuration flags of the environment variables set by the Macros.
+
+Expands to: <Code code={`--userconfig=%{rpmbuilddir}/.npmrc --globalconfig=%{rpmbuilddir}/npmrc --cache=%{_npm_cache_dir} --loglevel=%{__npm_log_level} --fund=false --update-notifier=false --color=always --init-module=%{rpmbuilddir}/.npm-init.js`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="npm_config_opts" />
+
+#### %__npm
+
+Macro to call NPM with predetermined environment variables.
+
+Expands to: <Code code={`/usr/bin/env %{npm_common_envvars} %{?with_vendored_nodejs:%{__nvm} exec npm --}%{!?with_vendored_nodejs:/usr/bin/npm}`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `npm` itself.
+
+<SearchTerra macroname="__npm" />
+
+#### %__npx
+
+Remotely run Node modules with NPX.
+
+Expands to: <Code code={`/usr/bin/env %{npm_common_envvars} %{?with_vendored_nodejs:%{__nvm} exec npx --}%{!?with_vendored_nodejs:/usr/bin/npx}`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__npx" />
+
+#### %npm_audit
+
+Audit with NPM if package uses bundled Node module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
+
+Vulnerabilities for Node modules __not bundled in the final package__ SHOULD NOT be fixed. If a vulnerability is found *only* in build dependencies, you are fine to leave it as is.
+
+<SearchTerra macroname="npm_audit" />
+
+#### %npm_audit_fix
+
+Fix vulnerabilities found using <Code code={`%npm_audit`} lang={RPMSpec} inline />. Should be used in <Code code={`%prep`} lang={RPMSpec} inline /> section.
+
+Installed packages with fixed dependencies SHOULD be tested first to make sure the applied fix did not cause any issues.
+
+Available flags:
+- <Code code={`-d`} lang={RPMSpec} inline /> will run with <Code code={`--dry-run`} lang={RPMSpec} inline /> so you can check what the fix would do.
+- <Code code={`-f`} lang={RPMSpec} inline /> will run with <Code code={`--force`} lang={RPMSpec} inline />, ignoring package locks or other requirements set by the module to fix the dependencies. This MUST be tested locally and verified to not cause breakage.
+- `-o <…>` will omit a dependency or group (such as <Code code={`dev`} lang={RPMSpec} inline />) from being fixed.
+- `-O <…>` will only fix a specified dependency or group.
+- <Code code={`-p`} lang={RPMSpec} inline /> will limit the run to the package lock.
+
+LIMITATION: Cannot be used on modules installed using the <Code code={`-g`} lang={RPMSpec} inline /> flag (which is done in <Code code={`%npm_prep`} lang={RPMSpec} inline />) which use a package lock.
+
+<SearchTerra macroname="npm_audit_fix" />
+
+#### %npm_test
+
+Runs NPM tests. This will not be applicable to all projects or Node modules. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section. For some projects it may be necessary to export `NODE_ENV=test` first.
+
+Expands to: <Code code={`%{__npm} test`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="npm_test" />
+
+### Bun
+
+Macros for using [Bun](https://bun.com).
+It is REQUIRED to have <Code code={`BuildRequires: bun-bin`} lang={RPMSpec} inline />.
+
+For building webapps with Bun, see [%bun_build](#bun_build).
+
+#### %bun_common_envvars
+
+Sets the <Code code={`$BUN_HOME`} lang="bash" inline /> for future use and sets the cache dir.
+
+Expands to: <Code code={`%{npm_common_envvars} BUN_HOME=%{_bun_home} BUN_INSTALL_CACHE_DIR=%{_bun_cache_dir} BUN_RUNTIME_TRANSPILER_CACHE_PATH=%{_bun_cache_dir} FORCE_COLOR=1`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="bun_common_envvars" />
+
+#### %bun_config_opts
+
+Explicit Bun configuration flags of the environment variables set by the Macros.
+
+Expands to: <Code code={`--cache-dir=%{_bun_cache_dir}`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="bun_config_opts" />
+
+#### %__bun
+
+Expands to: <Code code={`/usr/bin/env %{bun_common_envvars} /usr/bin/bun`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `bun` itself.
+
+<SearchTerra macroname="__bun" />
+
+#### %__bunx
+
+Run JavaScript modules (downloading them if necessary) with Bun.
+
+Expands to: <Code code={`/usr/bin/env %{bun_common_envvars} /usr/bin/bunx`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `bunx` or `bun x` itself.
+
+<SearchTerra macroname="__bunx" />
+
+#### %bun_audit
+
+Audit with Bun if package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
+
+<Aside>
+  `bun audit` is currently just a wrapper for NPM audit but lacks the `fix` option; use `%npm_audit_fix` to fix vulnerabilities if they are found in Node modules.
+</Aside>
+
+You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+<SearchTerra macroname="bun_audit" />
+
+#### %bun_pm_trust
+
+Add JavaScript modules to trusted dependencies so their postinstall scripts can be run. Requires arguments for dependencies to approve. SHOULD only be used if necessary.
+
+Available flags:
+- <Code code={`-a`} lang={RPMSpec} inline /> can be used to trust all dependencies, otherwise simply list the dependencies you want to trust after the command.
+
+Expands to: <Code code={`%{__bun} pm trust`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="bun_pm_trust" />
+
+#### %bun_test
+
+Runs Bun tests. This will not be applicable to all projects. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section. For some projects it may be necessary to export `NODE_ENV=test` first.
+
+Expands to: <Code code={`%{__bun} test`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="bun_test" />
+
+### Deno
+
+Macros for using [Deno](https://deno.com).
+It is REQUIRED to have <Code code={`BuildRequires: deno`} lang={RPMSpec} inline />.
+
+For building webapps with Deno, see [%deno_build](#deno_build).
+
+#### %deno_common_envvars
+
+Sets the <Code code={`$DENO_DIR`} lang="bash" inline />, <Code code={`$DENO_INSTALL_ROOT`} lang="bash" inline />, limits <Code code={`$DENO_JOBS`} lang="bash" inline /> to <Code code={`$\\{RPM_BUILD_NCPUS\\}`} lang="bash" inline />, disables update notifications, and forces color.
+
+Expands to: <Code code={`%{npm_common_envvars} DENO_DIR=%{_deno_dir} DENO_INSTALL_ROOT=%{_deno_install_root} DENO_NO_UPDATE_CHECK=1 DENO_JOBS=$\\{RPM_BUILD_NCPUS\\} FORCE_COLOR=1`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="deno_common_envvars" />
+
+#### %__deno
+
+Expands to: <Code code={`/usr/bin/env %{deno_common_envvars} /usr/bin/deno`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `deno` itself.
+
+<SearchTerra macroname="__deno" />
+
+#### %__dx
+
+Call modules directly with DX/Deno X.
+
+Expands to: <Code code={`/usr/bin/env %{deno_common_envvars} /usr/bin/dx`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `dx` or `deno x` itself.
+
+<SearchTerra macroname="__dx" />
+
+#### %deno_audit
+
+Audit with Deno if package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
+
+Expands to: <Code code={`NPM_CONFIG_AUDIT_LEVEL=low %{__deno} audit --level=low --ignore-unfixable --socket`} lang={RPMSpec} inline />
+
+<Aside>
+  `deno audit` currently lacks a way to fix vulnerabilities; use you MAY try using `%npm_audit_fix` to fix vulnerabilities.
+</Aside>
+
+<SearchTerra macroname="deno_audit" />
+
+#### %deno_approve_scripts
+
+Approve dependency scripts with Deno if needed. Requires arguments for dependencies to approve. SHOULD only be used if necessary.
+
+Available flags:
+- <Code code={`-l`} lang={RPMSpec} inline /> will limit approval to only dependencies found in the package lock.
+
+Expands to: <Code code={`%{__deno} approve-scripts`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="deno_approve_scripts" />
+
+#### %deno_test
+
+Runs Deno tests. This will not be applicable to all projects. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section. For some projects it may be necessary to export `NODE_ENV=test` first.
+
+Expands to: <Code code={`%{__deno} test --parallel`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="deno_test" />
+
+### PNPM
+
+Macros for using [PNPM](https://pnpm.io).
+It is REQUIRED to have <Code code={`BuildRequires: pnpm`} lang={RPMSpec} inline />.
+
+For building webapps with PNPM, see [%pnpm_build](#pnpm_build).
+
+#### %pnpm_common_envvars
+
+Sets the NPM environment variables and the PNPM home directory.
+
+Expands to: <Code code={`%{npm_common_envvars} PNPM_HOME=%{_pnpm_home}`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="pnpm_common_envvars" />
+
+#### %__pnpm
+
+Expands to: <Code code={`/usr/bin/env %{pnpm_common_envvars} %{?with_vendored_pnpm:%{_pnpm_home}/pnpm}%{!?with_vendored_pnpm:/usr/bin/pnpm}`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `pnpm` itself.
+
+<SearchTerra macroname="__pnpm" />
+
+#### %__pnpx
+
+Remotely execute JavaScript modules using PNPX.
+
+Expands to: <Code code={`/usr/bin/env %{pnpm_common_envvars} /usr/bin/pnpx`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `pnpx` or `pnpm dlx` itself.
+
+<SearchTerra macroname="__pnpx" />
+
+#### %vendor_pnpm
+
+This SHOULD only be used if PNPM is not usable/available from the available repositories.
+
+Available flags:
+- `-v <…>` MAY be used to define a desired version of PNPM.
+
+Usecase examples:
+- Fedora's currently packaged PNPM is too old for the build.
+- You want to make the package build on EL (does not have PNPM).
+  - In this case, you SHOULD wrap <Code code={`%vendor_pnpm`} lang={RPMSpec} inline /> in <Code code={`%if`} lang={RPMSpec} inline /> macros such as:
+  - ```rpmspec
+     %if %{defined rhel}
+     %vendor_pnpm
+     %endif
+    ```
+
+<SearchTerra macroname="vendor_pnpm" />
+
+#### %pnpm_audit
+
+Audit with PNPM if the package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
+
+You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+<SearchTerra macroname="pnpm_audit" />
+
+#### %pnpm_audit_fix
+
+Fix security issues in dependencies using PNPM.
+
+Expands to: <Code code={`NPM_CONFIG_AUDIT_LEVEL=low %{__pnpm} audit`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="pnpm_audit_fix" />
+
+#### %pnpm_approve_builds
+
+Approve dependency scripts with PNPM if needed. Requires arguments for dependencies to approve. SHOULD only be used if necessary.
+
+Available flags:
+- <Code code={`-g`} lang={RPMSpec} inline /> can be used to trust dependencies of globally installed packages.
+
+Expands to: <Code code={`%{__pnpm} approve-builds`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="pnpm_approve_builds" />
+
+#### %pnpm_test
+
+Runs PNPM tests. This will not be applicable to all JavaScript modules. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section. For some projects it may be necessary to export `NODE_ENV=test` first.
+
+Expands to: <Code code={`%{__pnpm} test`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="pnpm_test" />
+
+### Yarn
+
+Macros for using [Yarn (Yarn Classic/Yarn v1)](https://classic.yarnpkg.com) and [Yarn Berry (Yarn Modern/Yarn v2+)](https://yarnpkg.com).
+
+You SHOULD use <Code code={`BuildRequires: yarnpkg`} lang={RPMSpec} inline /> (Yarn Classic) unless you need <Code code={`BuildRequires: yarnpkg-berry`} lang={RPMSpec} inline /> (Yarn Berry) specifically.
+
+For building webapps with Yarn, see [%yarn_build](#yarn_build).
+
+#### %yarn_common_envvars
+
+Sets the NPM environment variables and Yarn's cache folder.
+
+Expands to: <Code code={`%{npm_common_envvars} YARN_CACHE_FOLDER=%{_yarn_cache_dir}`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="yarn_common_envvars" />
+
+#### %yarn_config_opts
+
+Explicit Yarn configuration flags of the environment variables set by the Macros.
+
+Expands to: <Code code={`--cache-folder=%{_yarn_cache_dir}`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="yarn_config_opts" />
+
+#### %__yarn
+
+Expands to: <Code code={`/usr/bin/env %{yarn_common_envvars} /usr/bin/yarn`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `yarn` itself.
+
+<SearchTerra macroname="__yarn" />
+
+#### %__yarn_dlx
+
+Remotely execute a JavaScript module with Yarn DLX.
+
+Expands to: <Code code={`/usr/bin/env %{yarn_common_envvars} /usr/bin/yarn dlx`} lang={RPMSpec} inline />
+
+SHOULD be used in place of calling `yarn dlx` itself.
+
+<Aside>
+  `yarnpkg-berry` is REQUIRED as a build dependency instead of `yarnpkg`.
+</Aside>
+
+<SearchTerra macroname="__yarn_dlx" />
+
+#### %yarn_audit
+
+Audit Yarn if the package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
+
+You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+<SearchTerra macroname="yarn_audit" />
+
+#### %yarn_test
+
+Runs Yarn tests. This will not be applicable to all projects. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section. For some projects it may be necessary to export `NODE_ENV=test` first.
+
+Expands to: <Code code={`%{__yarn} test`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="yarn_test" />
+
+## Webapp Macros
+
+Macros for building [webapps](https://en.wikipedia.org/wiki/Web_application).
+
+### Electron
+
+These macros assist with the general packaging of applications that use [Electron](https://www.electronjs.org).
+
+#### %electronmeta
+
+Set up all basic requirements including build macros for building an Electron app.
+
+<Aside>
+  This does NOT install the JavaScript package managers used for builds except for NPM (e.g., `bun`, `deno`, `pnpm`, `yarnpkg`, `yarnpkg-berry`).<br />
+  Specify these <Code code={`BuildRequires:`} lang={RPMSpec} inline /> manually.
+</Aside>
+
+Available flags:
+- <Code code={`-a`} lang={RPMSpec} inline /> will pull in additional build dependencies often needed particularly when building with NPM.
+  - Currently, this includes `nodejs-devel`, `nodejs-packaging`, and `typescript`.
+- <Code code={`-D`} lang={RPMSpec} inline /> will disable debuginfo package creation. This is necessary for many Electron apps as the bundled libraries often do not contain enough to strip, meaning this step in the build will fail. SHOULD only be used if debug packages cannot be created.
+
+Rundown of what all <Code code={`%electronmeta`} lang={RPMSpec} inline /> does:
+- Converts <Code code={`%_target_cpu`} lang={RPMSpec} inline /> (the RPM build architecture) into <Code code={`%_electron_cpu`} lang={RPMSpec} inline />, the Electron format for compatible architectures. See the table below for conversions. See also: [%electron_arches](#electron_arches)
+  - These are defined because Electron names the build files and directories after the architecture.
+  - The [macros used to build Electron apps](#webapp-build-macros) all require this to be set.
+  - In some cases, these architectures are used in the source tarballs for Electron projects.
+  - This can also be used to help work with the files if you need to do anything manually.
+- Defines <Code code={`%__provides_exclude`} lang={RPMSpec} inline /> to make sure Electron apps are not flagged as providers of their bundled dependencies, such as FFmpeg libraries.
+- Defines <Code code={`%__requires_exclude`} lang={RPMSpec} inline /> based on architecture to prevent Electron projects' cross-platform builds from causing false dependency positives from RPM.
+- If using the `-D` boolean, sets <Code code={`%debug_package`} lang={RPMSpec} inline /> to <Code code={`%{nil}`} lang={RPMSpec} inline /> to prevent stripping of bundled libraries and/or build failures due to not enough data to strip.
+- Sets the build and runtime dependencies.
+- Sets the <Code code={`ExclusiveArch:`} lang={RPMSpec} inline /> tag to only the architectures Electron supports.
+- Defines a <Code code={`%bcond`} lang={RPMSpec} inline /> for whether or not Electron is bundled for other macros.
+- Defines the bundled dependencies as bundled.
+  <Aside type="caution">
+    This only defines Electron's bundled dependencies, not any JavaScript modules the app may also bundle.
+  </Aside>
+
+<div style={{ margin: "1em 0em 1em 0.5em" }}>
+  | `%{_target_cpu}`                | `%{_electron_cpu}` |
+  |:-------------------------------:|:------------------:|
+  | `x86_64`                        | `x64`              |
+  | `%{arm64}` (`aarch64`)          | `arm64`            |
+  | `i386`, `i486`, `i586`, `i686`  | `ia32`             |
+  | `armv7l`                        | `armv7l`           |
+  | `mips64el`                      | `mips64el`         |
+</div>
+
+This ensures packagers don't need to manually set these for every Electron app's spec, hopefully eliminating depsolver problems and helping reduce common build issues.
+
+Like other meta macros (e.g., <Code code={`%forgemeta`} lang={RPMSpec} inline /> from Fedora), you MUST be mindful of where in the spec this macro should be placed.
+- MUST always come after <Code code={`Name:`} lang={RPMSpec} inline /> is defined and before the <Code code={`%description`} lang={RPMSpec} inline /> section.
+- SHOULD come before the <Code code={`License:`} lang={RPMSpec} inline /> field if using [`%{electron_license}`](#electron_license).
+- MAY be used under preambles but before <Code code={`%description`} lang={RPMSpec} inline /> if not using <Code code={`%{electron_license}`} lang={RPMSpec} inline />.
+
+The safest location is under <Code code={`Name:`} lang={RPMSpec} inline /> and above other preambles. When in doubt, place the macro here.
+
+<Aside>
+  `%__provides_exclude` and `%__requires_exclude` can be recursively added to if needed by defining the macro again as a `%global` and appending the needed exclusions using [regex](https://wikipedia.org/wiki/Regular_expression).<br />
+  Example: `%global __provides_exclude %{__provides_exclude}|libcurl\\.so`<br />
+  MUST be done after setting `%electronmeta`.<br />
+  You SHOULD double check [the notes for regex in macros](https://developer.fyralabs.com/rpm/macro#escaping-regex-in-rpm-macros) on our macro syntax page for more information as RPM has some notable quirks with regex.
+</Aside>
+
+Example usage:
+```rpmspec
+Name:    electron
+%electronmeta
+Version: 39.2.7
+```
+
+<SearchTerra macroname="electronmeta" />
+
+#### %electron_arches
+
+The architectures Electron supports. Automatically set as <Code code={`ExclusiveArch:`} lang={RPMSpec} inline /> when using <Code code={`%electronmeta`} lang={RPMSpec} inline />.
+
+As written, the macro expands to:
+- `x86_64 i386 i486 i586 i686 %{arm64} armv7l mips64el`
+
+Which expands fully to:
+- `x86_64 i386 i486 i586 i686 aarch64 armv7l mips64el`
+
+Which simply means Electron supports [x86_64](https://en.wikipedia.org/wiki/X86-64), [32-bit x86 (AKA: IA-32)](https://en.wikipedia.org/wiki/IA-32), [AArch64/ARM64](https://en.wikipedia.org/wiki/AArch64), [ARMv7 (AKA: `armhf`)](https://en.wikipedia.org/wiki/ARM_architecture_family#Architecture_versions), and [MIPS64](https://en.wikipedia.org/wiki/MIPS_architecture).
+
+However, at this time, Terra only supports x86_64, AArch64, and 32-bit x86.
+
+<SearchTerra macroname="electron_arches" />
+
+#### %electron_license
+
+The license for bundled Electron.
+NOT set by default in <Code code={`%electronmeta`} lang={RPMSpec} inline /> because you cannot set the license field twice.
+MAY be used in combination with manually adding the other relevant licenses (if this is done, a proper license tag would be <Code code={`License: XXX-x.x AND %{electron_license}`} lang={RPMSpec} inline />).
+
+[`%electronmeta`](#electronmeta) SHOULD be used BEFORE the <Code code={`License:`} lang={RPMSpec} inline /> preamble but AFTER <Code code={`Name:`} lang={RPMSpec} inline /> if using this macro.
+
+<SearchTerra macroname="electron_license" />
+
+#### %electron_install
+
+Install files of apps built using Electron Builder or Electron Forge. MUST be used after an appropriate [build macro](#webapp-build-macros).
+
+Capital letter flags denote use with [desktop file](https://specifications.freedesktop.org/desktop-entry/latest) installation.
+
+By default, the install steps are:
+1. Make the install directory.
+  - This will be in the <Code code={`%{_libdir}`} lang={RPMSpec} inline /> (/usr/lib on 32-bit architectures and /usr/lib64 on 64-bit ones).
+  - This is done because programs with bundled dependencies (Electron, JavaScript modules, and more) MUST have these dependencies kept together.
+2. Install the app's files.
+3. Symlink the app's binary to the bin directory.
+4. Install the app's icons.
+
+Available flags:
+- `-b <…>` MUST be used when the app's executable differs from the name of the package.
+- `-d <…>` MAY be used to install the app under a different directory than the name of the package.
+- `-i <…>` MUST be used when the app's desktop file points to an icon name different from the name of the package.
+- `-I […]` MAY be used to handle automatic icon installation. It can be used to point to either the folder icons are in and the icon files themselves. You MUST include the file extension if pointing it to the icon files, otherwise it will assume you are pointing it to a directory.
+- <Code code={`-l`} lang={RPMSpec} inline /> MAY be used to fetch all licenses including the bundled ones and put them in a directory called `bundled_licenses`. You SHOULD then package them in the license directory using `%license bundled_licenses/*` in the `%files` section.
+  - If using this you MUST make sure there are no duplicate license names. For example, if the main application's license file is `LICENSE`, but one of its bundled license files is *also* `LICENSE`, you SHOULD rename the bundled license to an appropriate name indicating it is the license for a bundled dependency.
+  - An appropriate name would be something like `LICENSE.bundleddepname` or `bundleddepname.LICENSE`. Usually, the former is used, but you MAY use either format.
+  - This MUST be done because if there are two different files with the same name, the `cp` command used in the `%license` macro for the files section will either fail or overwrite the main software's license, which is not admissible for redistribution.
+- `-s <…>` MAY be used to choose the name of the symlink.
+- `-S <…>` MAY be used to create an additional symlink with a different name. Useful when an app has two interchangeable common names.
+- <Code code={`-D`} lang={RPMSpec} inline /> MAY be used to handle automatic installation of the .desktop file. This ONLY works if Electron Builder builds an AppImage, and should not be used if the source contains a desktop file.
+- `-E <…>` MAY be used to set the "--enable-features" flag in the desktop file. Features to enable MUST be comma separated without spaces.
+- `-O[…]` MAY be used to set the [Ozone platform](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/ozone_overview.md) the Electron app will run on. If no arguments are supplied, it will fall back to `--ozone-platform-hint=auto`. Accepted arguments are `-Ox11` and `-Owayland`
+- `-U <…>` MAY be used to set either `%u` or `%U` in the desktop file. If using this you MUST NOT use `u` as a macro name for any reason.
+  - <Code code={`%u`} lang={RPMSpec} inline /> means that a desktop file can only read one URL at a time, <Code code={`%U`} lang={RPMSpec} inline /> means that it can read multiple at a time. These are what are known as [exec keys](https://specifications.freedesktop.org/desktop-entry/latest/exec-variables.html).
+  - Defer to what the desktop file originally contained if you are unsure which to use.
+
+Example usage:
+- The command `%electron_install -b app -i app -s app -S alsoapp -D -Owayland -U %u -E WaylandWindowDecorations` would install the program with:
+  - Icons named `app.png`.
+  - A symlink named `app`.
+  - A second symlink called `alsoapp`.
+  - A desktop file with the `Exec` line reading `Exec=/usr/lib(64)/pkgname/app --enable-features=WaylandWindowDecorations --ozone-platform=wayland %u`.
+
+<Aside>
+  Like the webapp build macros, this macro sets the environment variable `$WEBAPP_BUILD_TOOL` to either `electron-builder` or `electron-forge` depending on which the app is built with. SHOULD NOT need to be used manually, but MAY be if needed for any reason.
+</Aside>
+
+<SearchTerra macroname="electron_install" />
+
+### Tauri
+
+Macros for using [Tauri](https://v2.tauri.app).
+
+Tauri apps always require JavaScript package managers AND Cargo, so for this reason the [Rust macros](#rust) are also relevant.
+
+<Aside title="Important Note for Tauri Macros" icon="pencil">
+  Take notice of the section [System Tauri](#system-tauri)'s description. Those are macros for using Tauri *installed via the repository,* AKA installed to the system.<br />
+  You probably are *not* looking for these by default, especially because there are many cases that system Tauri may not match the version needed by a project.<br />
+  You are welcome to try them, but if you hit a version mismatch (unless it is a bug, such as noted [here](#__tauri_ignore_version_mismatches)), use the [webapp build macros](#webapp-build-macros) instead.<br />
+  TL;DR: Use [system Tauri macros](#system-tauri) for Cargo Tauri installed from the repository, use [webapp build macros](#webapp-build-macros) for JavaScript Tauri installed as a JS module dependency, and note that the latter will fit most usecases.
+</Aside>
+
+#### %tauri_buildrequires
+
+MAY be used in a spec by setting <Code code={`BuildRequires: %{tauri_buildrequires}`} lang={RPMSpec} inline />
+
+Available flags:
+- <Code code={`-a`} lang={RPMSpec} inline />: Additional BuildRequires that may be needed for some projects.
+  - Currently, this includes `nodejs-devel`, `nodejs-packaging`, and `typescript`.
+  - This would be used as <Code code={`BuildRequires: %{tauri_buildrequires -a}`} lang={RPMSpec} inline />.
+- <Code code={`-t`} lang={RPMSpec} inline />: Pull Tauri itself from the repos.
+  - This would be used as <Code code={`BuildRequires: %{tauri_buildrequires -t}`} lang={RPMSpec} inline />
+
+<Aside>
+  This does NOT install the JavaScript package managers used for builds except for NPM (e.g., `bun`, `deno`, `pnpm`, `yarnpkg`, `yarnpkg-berry`).<br />
+  Specify these <Code code={`BuildRequires:`} lang={RPMSpec} inline /> manually.
+</Aside>
+
+<SearchTerra macroname="tauri_buildrequires" />
+
+#### %tauri_prep
+
+Preps a Tauri package. Wrapper for `%cargo_prep_online` that checks that the Tauri subdirectory is correct.
+
+Available flags:
+- `-n <…>`: The name of the subdirectory to `cd` into before running `%cargo_prep_online`. This value is also used when setting a macro used in other Tauri macros. If this flag is not passed, the macro will default to the most common name used for this subdirectory which is `src-tauri`.
+
+<SearchTerra macroname="tauri_prep" />
+
+#### %tauri_install
+
+MAY be used to install a built Tauri package. A port of `%cargo_install`.
+
+Available flags:
+- `-f <…>`: Should be the same as the features that were passed to the Tauri build. Used for installing the Cargo development files.
+
+<SearchTerra macroname="tauri_install" />
+
+#### %tauri_install_bin
+
+A wrapper around [`%crate_install_bin`](#crate_install_bin) for Tauri.
+
+<SearchTerra macroname="tauri_install_bin" />
+
+#### %tauri_cargo_license
+
+A port of `%cargo_license_online` that points to the Tauri app's Cargo.toml.
+
+Available flags:
+- `-f <…>`: Should be the same as the features that were passed to the Tauri build.
+
+<Aside type="caution">
+  Cargo license macros MUST be wrapped in `{}` when being used to write a license file.
+</Aside>
+
+<SearchTerra macroname="tauri_cargo_license" />
+
+#### %tauri_cargo_license_summary
+
+A port of `%cargo_license_summary_online` that points to the Tauri app's Cargo.toml.
+
+Available flags:
+- `-f <…>`: Should be the same as the features that were passed to the Tauri build.
+
+<SearchTerra macroname="tauri_cargo_license_summary" />
+
+#### %tauri_cargo_vendor_manifest
+A port of `%cargo_vendor_manifest_online` that points to the Tauri app's Cargo.toml.
+
+<SearchTerra macroname="tauri_cargo_vendor_manifest" />
+
+#### %tauri_generate_buildrequires
+
+Generates <Code code={`BuildRequires:`} lang={RPMSpec} inline /> for a Tauri build.
+
+Supports the same flags as [%tauri_buildrequires](#tauri_buildrequires).
+
+<Aside type="caution">
+  <Code code={`BuildRequires:`} lang={RPMSpec} inline /> generation only works in Mock.
+</Aside>
+<Aside>
+  This does NOT install the JavaScript package managers used for builds except for NPM (e.g., `bun`, `deno`, `pnpm`, `yarnpkg`, `yarnpkg-berry`).<br />
+  Specify these <Code code={`BuildRequires:`} lang={RPMSpec} inline /> manually.
+</Aside>
+
+<SearchTerra macroname="tauri_generate_buildrequires" />
+
+### Configurable Tauri Macros
+
+#### %__tauri_bundles
+
+By default, all macros which call Tauri do not build bundles. Set `%global __tauri_bundles` to the bundle(s) you want to change this.
+
+This may be useful for, for example, building an AppImage to extract a .desktop file from.
+
+<SearchTerra macroname="__tauri_bundles" />
+
+#### %__tauri_ignore_version_mismatches
+
+This macro disables Tauri version mismatch checking. It can be set to anything.
+
+<Aside type="caution">
+  Use of this macro is **heavily discouraged.** The option to ignore version mismatches only exists in Tauri, and is only enableable with this macro, because Tauri may detect a version mismatch incorrectly in some situations. You SHOULD NOT use this to force a system Tauri build with an incorrect Tauri version.
+</Aside>
+
+<SearchTerra macroname="__tauri_ignore_version_mismatches" />
+
+### System Tauri
+
+These are macros for use with Tauri if installed from the repo. Please note that using Tauri from the repo MAY NOT WORK with all projects unless you override version checking, which is not advisable in most circumstances.
+
+#### %__tauri
+
+Calls Tauri while setting the Fedora Cargo environment variables.
+
+Expands to: `/usr/bin/env CARGO_HOME=%{_cargo_home}%{!?with_rust_nightly: RUSTC_BOOTSTRAP=1}%{?with_rust_nightly: RUSTUP_HOME=%{_rustup_home}} RUSTFLAGS='%{build_rustflags}' /usr/bin/tauri`
+
+<SearchTerra macroname="__tauri" />
+
+#### %tauri_build
+
+Build with system Tauri.
+
+Available flags:
+- `-f <…>`: Features to enable in Tauri and Cargo. Comma separated.
+
+<SearchTerra macroname="tauri_build" />
+
+#### %tauri_build_crate
+
+A port of [%cargo_build_crate](https://codeberg.org/rust2rpm/cargo-rpm-macros/src/commit/754ec0c9a09d8a89990f454c17dc0da07861741f/macros.d/macros.cargo#L280) for Tauri.
+
+Available flags:
+- `-f <…>`: Features to enable in Tauri and Cargo. Comma separated.
+
+<SearchTerra macroname="tauri_build_crate" />
+
+### Wails
+
+Macros for using [Wails](https://wails.io/).
+
+#### %__wails
+
+Expands to: <Code code={`/usr/bin/wails`} lang={RPMSpec} inline />
+
+Should only be used when needing to call the `wails` binary directly.
+
+<SearchTerra macroname="__wails" />
+
+#### %wails_build
+
+SHOULD be used to build wails projects, unless they use wailsv3.
+
+Sets javascript build flags with 1%set_javascript_build_flags`, then runs `%__wails build`.
+
+<SearchTerra macroname="wails_build" />
+
+#### %wails_buildrequires
+
+Pulls in build dependencies needed to build wails projects.
+
+Packages pulled in with this macro:
+  - `wails`
+  - `gcc`
+  - `gcc-c++`
+  - `nodejs-npm`
+  - `gtk3-devel`
+  - `webkit2gtk4.1-devel`
+  - `pkgconf-pkg-config`
+
+Available flags:
+- `-a`: Pull in additional deps for packages that may need `upx` or other nodejs packages.
+  - Packages `-a` pulls in:
+    - `upx`
+    - `nodejs`
+    - `nodejs-devel`
+    - `nodejs-full-i18n`
+
+Usage examples:
+
+```rpmspec
+BuildRequires:  %{wails_buildrequires}
+
+OR
+
+BuildRequires:  %{wails_buildrequires -a}
+```
+
+<SearchTerra macroname="wails_buildrequires" />
+
+### Wails (Version 3)
+
+Macros for using [wails3 projects](https://v3.wails.io/).
+
+#### %__wails3
+
+Expands to: <Code code={`/usr/bin/wails`} lang={RPMSpec} inline />
+
+Should only be used when needing to call the `wails3` binary directly.
+
+<SearchTerra macroname="__wails3" />
+
+#### %wails3_build
+
+Sets javascript build flags with 1%set_javascript_build_flags`, then runs `%__wails3 build`.
+
+<SearchTerra macroname="wails3_build" />
+
+#### %wails3_buildrequires
+
+Pulls in build dependencies needed to build wails projects.
+
+Packages pulled in with this macro:
+  - `wails3`
+  - `gcc`
+  - `gcc-c++`
+  - `nodejs-npm`
+  - `gtk3-devel`
+  - `webkit2gtk4.1-devel`
+  - `pkgconf-pkg-config`
+
+Available flags:
+- `-a`: Pull in additional deps for packages that may need `upx` or other nodejs packages.
+  - Packages `-a` pulls in:
+    - `upx`
+    - `nodejs`
+    - `nodejs-devel`
+    - `nodejs-full-i18n`
+- `-e`: Pull in experimental deps for packages that may need them.
+  - Packages `-e` pulls in:
+    - `webkitgtk6.0-devel`
+    - `gtk4-devel`
+
+Can be used in any of the following configurations:
+
+```rpmspec
+BuildRequires:  %{wails3_buildrequires}
+BuildRequires:  %{wails3_buildrequires -a}
+BuildRequires:  %{wails3_buildrequires -e}
+BuildRequires:  %{wails3_buildrequires -ae}
+```
+
+<SearchTerra macroname="wails3_buildrequires" />
+
+### Webapp Build Macros
+
+These are macros used to build webapps using JavaScript package managers and builders such as [Electron Builder](https://www.electron.build), [Electron Forge](https://www.electronforge.io), [Electron Vite](https://electron-vite.github.io), or [Tauri](#tauri).
+
+Capital letter flags generally denote options that SHOULD be used with caution or only if necessary for a build.
+
+For more information on each package manager, seethe [NPM macros](#npm), [Bun macros](#bun), [Deno macros](#deno), [PNPM macros](#pnpm), and [Yarn macros](#yarn).
+
+<Aside>
+  All of the following macros set the environment variable `$WEBAPP_BUILD_TOOL` to `electron-builder`, `electron-forge`, or `tauri` depending on which the app is built with. SHOULD NOT need to be used manually, but MAY be if needed for any reason.
+</Aside>
+<Aside type="tip">
+  All webapp build macros run the `install` (or `ci` for applicable package managers) step for dependencies as part of their build process, this is never manually required when using them *unless* some other step in the build process prior to the build step requires the dependencies to be installed first.
+</Aside>
+
+#### %npm_build
+
+SHOULD be used for building Electron or Tauri apps with NPM. Has a great deal of flags to work around NPM specific limitations.
+
+Available flags:
+- <Code code={`-c`} lang={RPMSpec} inline />: Run <Code code={`%{__npm} ci`} lang={RPMSpec} inline /> instead of <Code code={`%{__npm} install`} lang={RPMSpec} inline />. May be necessary for projects with stricter build dependencies.
+- `-e <…>`: Execute commands and modules within the NPM build environment. Some commands may need `--` in between the command itself and the following arguments. Can accept multiple arguments if they are separated using standard shell separators (`;` and `&&`).
+- `-f <…>`: This option is only for Tauri projects. Features to pass to Tauri/Cargo. Features should be comma separated.
+- `-r <…>`: Executes <Code code={`%{__npm} run`} lang={RPMSpec} inline /> for scripts in the `package.json`. Can run multiple scripts if they are comma separated.
+- <Code code={`-B`} lang={RPMSpec} inline />: Execute the webapp builder (Electron Builder, Electron Forge, or Tauri) directly. Will NOT work for projects that require build steps which use Node.js or executing JavaScript scripts directly.
+- `-C <…>`: Point NPM to the build config file if it cannot automatically detect it.
+- `-M <…>`: Mode to use in Electron Vite builds. Accepts `production`, `development`, and `staging`. Note that this differs from `$NODE_ENV` so you can run any combination of Vite environment modes and Node.js environment modes.
+- <Code code={`-V`} lang={RPMSpec} inline />: Execute Electron Vite. Same limitation as with <Code code={`-B`} lang={RPMSpec} inline />.
+
+Example usage:
+
+```rpmspec
+%build
+%npm_build -r script,script2 -e %{__nodejs} tasks/task1.js && %{__nodejs} tasks/tasks2.js -B
+```
+
+The above would run the necessary install steps, run script and script2, execute Node.js to run task1.js and task2.js, then call the build tool.
+
+<SearchTerra macroname="npm_build" />
+
+#### %bun_build
+
+SHOULD be used to build Electron or Tauri apps with Bun.
+
+Available flags:
+- <Code code={`-c`} lang={RPMSpec} inline />: Run <Code code={`%{__bun} ci`} lang={RPMSpec} inline /> instead of <Code code={`%{__bun} install`} lang={RPMSpec} inline />. Analogous to <Code code={`%{__bun} install --frozen-lockfile`} lang={RPMSpec} inline />. May be necessary for projects with stricter build dependencies.
+- `-e <…>`: Execute commands and modules within the Bun build environment. Can accept multiple arguments if they are separated using standard shell separators (`;` and `&&`).
+- `-f <…>`: This option is only for Tauri projects. Features to pass to Tauri/Cargo. Features should be comma separated.
+- <Code code={`-v`} lang={RPMSpec} inline />: Run Electron Vite build steps. Not needed for all Electron apps.
+- `-r <…>`: Executes <Code code={`%{__bun} run`} lang={RPMSpec} inline /> for scripts in the `package.json`. Can accept multiple arguments if they are comma separated.
+- <Code code={`-F`} lang={RPMSpec} inline />: Runs <Code code={`--force`} lang={RPMSpec} inline /> on the <Code code={`%{__bun} install`} lang={RPMSpec} inline /> step. This will assure all dependencies are the latest versions from the registry, reinstalling them if necessary.
+- <Code code={`-N`} lang={RPMSpec} inline />: Runs <Code code={`--no-save`} lang={RPMSpec} inline /> on the <Code code={`%{__bun} install`} lang={RPMSpec} inline /> step. This prevents updating or (re)creating a lockfile to prevent freezing.
+- <Code code={`-R`} lang={RPMSpec} inline />: Remove the bun.lock file. SHOULD only be used if the lockfile is causing build issues or upstream builds without a lock file. Built apps using this MUST be carefully tested for problems.
+
+Example usage:
+```rpmspec
+%build
+%bun_build -c -r script,script2 -e ng build && echo "Done."
+```
+
+The above would run `%{__bun} ci`, run script and script2, the JavaScript module executable `ng` to build with, call echo, then call the build tool.
+
+<SearchTerra macroname="bun_build" />
+
+#### %deno_build
+
+SHOULD be used to build Electron or Tauri apps with Deno.
+
+Available flags:
+- `-f <…>`: This option is only for Tauri projects. Features to pass to Tauri/Cargo. Features should be comma separated.
+- `-t <…>`: Executes <Code code={`%{__deno} task`} lang={RPMSpec} inline /> for scripts in the `package.json`. Can accept multiple arguments if they are comma separated.
+- <Code code={`-v`} lang={RPMSpec} inline />: Run Electron Vite build steps. Not needed for all Electron apps.
+- <Code code={`-r <…>`} lang={RPMSpec} inline />: Executes files with <Code code={`%{__deno} run`} lang={RPMSpec} inline />. Can accept multiple arguments if they are comma separated.
+- `-x <…>`: Execute commands and modules within the Deno build environment. Can accept multiple arguments if they are separated using standard shell separators (`;` and `&&`).
+- <Code code={`-F`} lang={RPMSpec} inline />: Runs <Code code={`--force`} lang={RPMSpec} inline /> on the <Code code={`%{__deno} install`} lang={RPMSpec} inline /> step. This will overwrite the existing dependency installation (if any exists).
+- <Code code={`-N`} lang={RPMSpec} inline />: Runs <Code code={`--no-lock`} lang={RPMSpec} inline /> on the <Code code={`%{__deno} install`} lang={RPMSpec} inline /> step. This prevents updating or (re)creating a lockfile to prevent freezing.
+
+Example usage:
+```rpmspec
+%build
+%deno_build -t script,script2 -r file1.js,file2.js
+```
+
+The above would run run script and script2, then run file1.js and file2.js with Deno before running the build tool.
+
+<SearchTerra macroname="deno_build" />
+
+#### %pnpm_build
+
+SHOULD be used for building Electron or Tauri apps with PNPM.
+
+Available flags:
+- `-e <…>`: Execute JavaScript modules or installed programs in the PNPM build environment. Can accept multiple arguments if they are separated using standard shell separators (`;` and `&&`).
+- `-f <…>`: This option is only for Tauri projects. Features to pass to Tauri/Cargo. Features should be comma separated.
+- `-r <…>`: Executes <Code code={`%{__pnpm} run`} lang={RPMSpec} inline /> for scripts in the <Code code={`package.json`} lang={RPMSpec} inline />. Not recommended for Electron Builder/Electron Forge or Electron Vite commands. Can accept multiple arguments if they are comma separated.
+- <Code code={`-v`} lang={RPMSpec} inline />: Run Electron Vite build steps. Not needed for all Electron apps.
+- <Code code={`-F`} lang={RPMSpec} inline />: Executes the <Code code={`%{__pnpm} install`} lang={RPMSpec} inline /> step with <Code code={`--frozen-lockfile`} lang={RPMSpec} inline />. May be necessary for projects expecting very strict build dependencies, but can also override projects that do not enforce a lock.
+- <Code code={`-N`} lang={RPMSpec} inline />: Executes the <Code code={`%{__pnpm} install`} lang={RPMSpec} inline /> step with <Code code={`--no-frozen-lockfile`} lang={RPMSpec} inline />. Overrides projects that try to enforce a lockfile.
+- <Code code={`-R`} lang={RPMSpec} inline />: Makes <Code code={`%{__pnpm} exec`} lang={RPMSpec} inline /> run on every project in the workspace recursively. SHOULD be used only if necessary and with caution.
+
+Example usage:
+```rpmspec
+%build
+%pnpm_build -N -v -r script,script2
+```
+
+The above would run `%{__pnpm} install --no-frozen-lockfile`, run script and script2, then call Electron Vite before the build tool.
+
+<SearchTerra macroname="pnpm_build" />
+
+#### %yarn_build
+
+SHOULD be used to build Electron or Tauri apps with Yarn or Yarn Berry.
+
+Available flags:
+- `-e <…>`: Execute JavaScript modules or installed programs in the Yarn build environment.
+- `-f <…>`: This option is only for Tauri projects. Features to pass to Tauri/Cargo. Features should be comma separated.
+- `-r <…>`: Executes <Code code={`%{__yarn} run`} lang={RPMSpec} inline /> for scripts in the `package.json`. Not recommended for Electron Builder, Electron Forge, or Electron Vite commands. Can accept multiple arguments if they are comma separated.
+- <Code code={`-v`} lang={RPMSpec} inline />: Run Electron Vite build steps. Not needed for all Electron apps.
+- <Code code={`-F`} lang={RPMSpec} inline />: Executes the <Code code={`%{__yarn} install`} lang={RPMSpec} inline /> step with <Code code={`--frozen-lockfile`} lang={RPMSpec} inline />. May be necessary for projects expecting very strict build dependencies, but can also override projects that do not enforce a lock.
+- <Code code={`-N`} lang={RPMSpec} inline />: Executes the <Code code={`%{__yarn} install`} lang={RPMSpec} inline /> step with <Code code={`--no-lockfile`} lang={RPMSpec} inline />. Makes Yarn not update the lockfile on dependency installation.
+
+Example usage:
+```rpmspec
+%build
+%yarn_build -f wayland,x11
+```
+
+The above would run Yarn build steps and execute a Tauri build with the features `wayland` and `x11`.
+
+<SearchTerra macroname="yarn_build" />
+
+## Other
+
+JavaScript related macros that apply to all or do not fit into any of the above categories.
+
+### %set_javascript_build_flags
+Set the flags and environment variables used for JavaScript package manager builds.
+
+Based on Fedora's [`%set_build_flags` macro](https://src.fedoraproject.org/rpms/redhat-rpm-config/blob/rawhide/f/buildflags.md#using-rpm-build-flags).
+
+Expands to:
+```rpmspec
+NPM_CONFIG_USERCONFIG="${NPM_CONFIG_USERCONFIG:-%{rpmbuilddir}/.npmrc}" ; export NPM_CONFIG_USERCONFIG ; \
+NPM_CONFIG_GLOBALCONFIG="${NPM_CONFIG_GLOBALCONFIG:-%{rpmbuilddir}/npmrc}" ; export NPM_CONFIG_GLOBALCONFIG ; \
+NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-%{_npm_cache_dir}}" ; export NPM_CONFIG_CACHE ; \
+NPM_CONFIG_LOGLEVEL="${NPM_CONFIG_LOGLEVEL:-%{__npm_log_level}}" ; export NPM_CONFIG_LOGLEVEL ; \
+NPM_CONFIG_FUND="${NPM_CONFIG_FUND:-false}" ; export NPM_CONFIG_FUND ; \
+NPM_CONFIG_UPDATE_NOTIFIER="${NPM_CONFIG_UPDATE_NOTIFIER:-false}" ; export NPM_CONFIG_UPDATE_NOTIFIER ; \
+NPM_CONFIG_COLOR="${NPM_CONFIG_COLOR:-always}" ; export NPM_CONFIG_COLOR ; \
+NPM_CONFIG_INIT_MODULE="${NPM_CONFIG_INIT_MODULE:-%{rpmbuilddir}/.npm-init.js}" ; export NPM_CONFIG_INIT_MODULE ; \
+BUN_HOME="${BUN_HOME:-%{_bun_home}}" ; export BUN_HOME ; \
+BUN_INSTALL_CACHE_DIR="${BUN_INSTALL_CACHE_DIR:-%{_bun_cache_dir}}" ; export BUN_INSTALL_CACHE_DIR \
+BUN_RUNTIME_TRANSPILER_CACHE_PATH="${BUN_RUNTIME_TRANSPILER_CACHE_PATH:-%{_bun_cache_dir}}" ; export BUN_RUNTIME_TRANSPILER_CACHE_PATH ; \
+DENO_DIR="${DENO_DIR:-%{_deno_dir}}" ; export DENO_DIR ; \
+DENO_INSTALL_ROOT="${DENO_INSTALL_ROOT:-%{_deno_install_root}}" ; export DENO_INSTALL_ROOT ; \
+DENO_NO_UPDATE_CHECK="${DENO_NO_UPDATE_CHECK:-1}" ; export DENO_NO_UPDATE_CHECK ; \
+DENO_JOBS="${DENO_JOBS:-${RPM_BUILD_NCPUS}}" ; export DENO_JOBS ; \
+PNPM_HOME="${PNPM_HOME:-%{_pnpm_home}}" ; export PNPM_HOME ; \
+YARN_CACHE_FOLDER="${YARN_CACHE_FOLDER:-%{_yarn_cache_dir}}" ; export YARN_CACHE_FOLDER ; \
+NPM_OPTS="${NPM_OPTS:-%{npm_config_opts} }" ; export NPM_OPTS ; \
+BUN_OPTS="${BUN_OPTS:-%{bun_config_opts} }" ; export BUN_OPTS ; \
+YARN_OPTS="${YARN_OPTS:-%{yarn_config_opts} }" ; export YARN_OPTS
+```
+
+This ensures the environment variables are explicitly exported and therefor are more likely to be picked up by all shell processes. It also creates environment variables called <Code code={`$NPM_OPTS`} lang="bash" inline />, <Code code={`$BUN_OPTS`} lang="bash" inline />, and <Code code={`$YARN_OPTS`} lang="bash" inline />, which can be passed to NPM in lieu of the macros <Code code={`%{npm_config_opts}`} lang={RPMSpec} inline />, <Code code={`%{bun_config_opts}`} lang={RPMSpec} inline />, and <Code code={`%{yarn_config_opts}`} lang={RPMSpec} inline />, respectively, to force our config if necessary.
+
+This should only be needed in the event you are using [%__npx](#__npx), [%__pnpx](#__pnpx), [%__bunx](#__bunx), [%__dx](#__dx), [%__yarn_dlx](#__yarn_dlx), OR the package uses one of these buildsystems (ex. build command uses `wails`).
+
+<SearchTerra macroname="set_javascript_build_flags" />
