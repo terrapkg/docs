@@ -39,7 +39,7 @@ Dependencies come from Hackage during <Code code={`%prep`} lang={RPMSpec} inline
 - You SHOULD NOT lower <Code code={`%cabal_ghc_version`} lang={RPMSpec} inline /> below 9.12. Older GHCs can't produce deterministic objects.
 - You MAY turn off [`%__cabal_semaphore`](/contributing/srpm#__cabal_semaphore) with <Code code={`%global __cabal_semaphore 0`} lang={RPMSpec} inline /> if rebuilding the package doesn't produce byte-identical binaries, since parallel module builds haven't been checked against `-fobject-determinism` yet.
 - You SHOULD NOT turn on [`%__cabal_debuginfo`](/contributing/srpm#__cabal_debuginfo). C debug info and annobin notes record GHC's randomly named temporary files, which makes the build-id differ between rebuilds.
-- If the project is published on Hackage, you SHOULD use the Hackage tarball as <Code code={`Source0:`} lang={RPMSpec} inline /> and track Hackage in `update.rhai` with `hackage()` instead of tracking GitHub.
+- If the project is published on Hackage, you SHOULD use the Hackage tarball as <Code code={`Source0:`} lang={RPMSpec} inline /> and track Hackage in `update.rhai` with `hackage()` instead of tracking where the source code is originally.
 - Packages that auto-update MUST regenerate the freeze in `update.rhai` with [`cabal::freeze`](/contributing/autoupdate#haskell-freeze-files).
 
 To make the first freeze, run [`cabalfreeze`](https://github.com/terrapkg/cli-tools/blob/main/cabalfreeze.sh) from `terra-cabal-freeze` in the package directory, or point it at the spec file.
