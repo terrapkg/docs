@@ -24,15 +24,11 @@ import RPMSpec from "@/components/spec.json";
 </Aside>
 
 These macros assist with building [Nim](https://nim-lang.org) projects.
-Currently `atlas` is not directly supported by the macros, but you can run it directly in <Code code={`%build`} lang={RPMSpec} inline />:
-```rpmspec
-%build
-atlas init
-atlas rep atlas.lock
-%nim_c src/my_project
-```
+`atlas` macros are currently a work-in-progress.
 
-## %nim_prep
+## Nim
+
+### %nim_prep
 
 Set up build environment with required packages via `nimble setup`.
 
@@ -40,7 +36,7 @@ This also adds the configuration for enabling lld automatically if found in the 
 
 <SearchTerra macroname="nim_prep" />
 
-## %nim_build (or %nim_c)
+### %nim_build (or %nim_c)
 
 Builds a Nim package.
 Requires an argument to `src/pkgname`.
@@ -49,14 +45,52 @@ Note that this does not invoke `nimble`. All dependencies SHOULD be ready before
 
 <SearchTerra macroname="nim_build" />
 
-## %nim_tflags
+### %nim_tflags
 
 C compiler flags used in <Code code={`%nim_c`} lang={RPMSpec} inline />.
 
 <SearchTerra macroname="nim_tflags" />
 
-## %nim_lflags
+### %nim_lflags
 
 Linker flags used in <Code code={`%nim_c`} lang={RPMSpec} inline />.
 
 <SearchTerra macroname="nim_lflags" />
+
+## Nimble
+
+### %__nimble_buildflags
+
+Expands to: <Code code={`--passC:%{shescape:%{shescape:%nim_tflags}} --passL:%{shescape:%{shescape:%nim_lflags}} --debugger:native`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__nimble_buildflags" />
+
+### %__nimble
+
+Macro to call `nimble` directly.
+
+Expands to: <Code code={`/usr/bin/nimble --verbose`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__nimble" />
+
+### %nimble_prep
+
+Prepare a Nimble project.
+
+Expands to: `%__nimble setup -y`.
+
+<SearchTerra macroname="nimble_prep" />
+
+### %nimble_build
+
+Build a Nimble project.
+
+Expands to: `%__nimble %__nimble_buildflags build`.
+
+<SearchTerra macroname="nimble_build" />
+
+### %nimble_install
+
+Install all executable binaries built from Nimble.
+
+<SearchTerra macroname="nimble_install" />

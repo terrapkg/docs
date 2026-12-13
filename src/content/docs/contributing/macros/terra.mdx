@@ -182,6 +182,12 @@ The directory that SHOULD be used when installing desktop `.desktop` files from 
 
 <SearchTerra macroname="_kf6_appsdir" />
 
+### #__nimble_dir
+
+Expands to: <Code code={`%rpmbuilddir%{?buildsubdir:/%buildsubdir}/terra-nimbleDir/`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__nimble_dir" />
+
 ### %_npm_cache_dir
 
 Expands to: <Code code={`%{rpmbuilddir}/.npm`} lang={RPMSpec} inline />
