@@ -198,7 +198,7 @@ Expands to: `%{__npm_license_checker} --summary`
 These are macros for working with JavaScript package managers.
 
 <Aside>
-The JavaScript package manager cache directories are placed in [`%{rpmbuilddir}`](#rpmbuilddir) because <Code code={`$HOME`} lang="bash" inline /> can be different depending on if a build is in Mock or RPM Build.
+The JavaScript package manager cache directories are placed in [`%{rpmbuilddir}`](/contributing/macros/terra#rpmbuilddir) because <Code code={`$HOME`} lang="bash" inline /> can be different depending on if a build is in Mock or RPM Build.
   - This is very important for consistent macro behavior as well as if the cache must be modified or deleted during build for any reason.
 All macros calling the package managers also call NPM environment variables because most of them are using build dependencies from the NPM Registry, some even wrap NPM commands with their own. This ensures consistent NPM behavior.
 </Aside>
@@ -730,7 +730,7 @@ Example usage:
 
 Macros for using [Tauri](https://v2.tauri.app).
 
-Tauri apps always require JavaScript package managers AND Cargo, so for this reason the [Rust macros](#rust) are also relevant.
+Tauri apps always require JavaScript package managers AND Cargo, so for this reason the [Rust macros](/contributing/macros/rust) are also relevant.
 
 <Aside title="Important Note for Tauri Macros" icon="pencil">
   Take notice of the section [System Tauri](#system-tauri)'s description. Those are macros for using Tauri *installed via the repository,* AKA installed to the system.<br />
@@ -777,7 +777,7 @@ Available flags:
 
 #### %tauri_install_bin
 
-A wrapper around [`%crate_install_bin`](#crate_install_bin) for Tauri.
+A wrapper around [`%crate_install_bin`](/contributing/macros/rust#crate_install_bin) for Tauri.
 
 <SearchTerra macroname="tauri_install_bin" />
 

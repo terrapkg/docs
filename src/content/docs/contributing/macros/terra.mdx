@@ -52,7 +52,7 @@ The directory where Bun cache files are stored in.
 
 Expands to: <Code code={`%{_bun_home}/install/cache`} lang={RPMSpec} inline />
 
-Used for [Bun macros](#bun).
+Used for [Bun macros](/contributing/macros/js-ts#bun).
 
 <SearchTerra macroname="_bun_cache_dir" />
 
@@ -64,13 +64,13 @@ However the proposed environment variable is `$BUN_HOME`, so we have this for th
 
 Expands to: <Code code={`%{rpmbuilddir}/.bun`} lang={RPMSpec} inline />
 
-Used for [Bun macros](#bun).
+Used for [Bun macros](/contributing/macros/js-ts#bun).
 
 <SearchTerra macroname="_bun_home" />
 
 ### %_cargo_home
 
-Set by our [Cargo prep macros](#rust).
+Set by our [Cargo prep macros](/contributing/macros/rust#cargo_prep_online).
 
 We set this specifically because in online builds if the directory is manually changed as a build step (such as multi Crate repo projects), the Crates could be redownloaded during build and slow down build times. Tools like Tauri also read `.cargo` differently because they change the current working directory.
 
@@ -84,7 +84,7 @@ The directory that Deno's files and cache are stored in.
 
 Expands to: <Code code={`%{rpmbuilddir}/.deno`} lang={RPMSpec} inline />
 
-Used for [Deno macros](#deno).
+Used for [Deno macros](/contributing/macros/js-ts#deno).
 
 <SearchTerra macroname="_deno_dir" />
 
@@ -94,7 +94,7 @@ Directory where Deno installs dependency packages.
 
 Expands to: <Code code={`%{_deno_dir}/bin`} lang={RPMSpec} inline />
 
-Used for [Deno macros](#deno).
+Used for [Deno macros](/contributing/macros/js-ts#deno).
 
 <SearchTerra macroname="_deno_install_root" />
 
@@ -186,7 +186,7 @@ The directory that SHOULD be used when installing desktop `.desktop` files from 
 
 Expands to: <Code code={`%{rpmbuilddir}/.npm`} lang={RPMSpec} inline />
 
-Used with [JavaScript package manager macros](#javascript-package-managers), especially [NPM macros](#npm).
+Used with [JavaScript package manager macros](/contributing/macros/js-ts#javascript-package-managers), especially [NPM macros](/contributing/macros/js-ts#npm).
 
 <SearchTerra macroname="_npm_cache_dir" />
 
@@ -204,7 +204,7 @@ The location in the <Code code={`%{rpmbuilddir}`} lang={RPMSpec} inline /> what 
 
 Expands to: <Code code={`%{rpmbuilddir}/.nvm`} lang={RPMSpec} inline />
 
-Only used for for [`%{__nvm}`](#__nvm).
+Only used for for [`%{__nvm}`](/contributing/macros/js-ts#__nvm).
 
 <SearchTerra macroname="_nvm_dir" />
 
@@ -222,7 +222,7 @@ The directory where PNPM files and cache are stored.
 
 Expands to: <Code code={`%{rpmbuilddir}/.pnpm`} lang={RPMSpec} inline />
 
-Used for [PNPM macros](#pnpm).
+Used for [PNPM macros](/contributing/macros/js-ts#pnpm).
 
 <SearchTerra macroname="_pnpm_home" />
 
@@ -232,7 +232,7 @@ The directory where JavaScript modules installed by PNPM usually go. This will u
 
 Expands to: <Code code={`%{_pnpm_home}/store`} lang={RPMSpec} inline />
 
-Used for [PNPM macros](#pnpm).
+Used for [PNPM macros](/contributing/macros/js-ts#pnpm).
 
 <SearchTerra macroname="_pnpm_store" />
 
@@ -279,7 +279,7 @@ The directory where Yarn cache files are stored in.
 
 Expands to: <Code code={`%{rpmbuilddir}/.yarn`} lang={RPMSpec} inline />
 
-Used for [Yarn macros](#yarn).
+Used for [Yarn macros](/contributing/macros/js-ts#yarn).
 
 <SearchTerra macroname="_yarn_cache_dir" />
 
@@ -661,7 +661,7 @@ This macro is created when using the `-F` option in `%electron_install`. It's us
 ### %is_electron_bundled
 
 Expands to <Code code={`%bcond bundled_electron %["%{name}" != "electron"]`} lang={RPMSpec} inline />
-A functional macro that tells other macros if Electron is bundled or if the package being worked with is Electron itself. Used by [`%electronmeta`](#electronmeta) and [`%electron_license`](#electron_license).
+A functional macro that tells other macros if Electron is bundled or if the package being worked with is Electron itself. Used by [`%electronmeta`](/contributing/macros/js-ts#electronmeta) and [`%electron_license`](/contributing/macros/js-ts#electron_license).
 
 ### %__tauri_common_opts
 
