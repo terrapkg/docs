@@ -9,6 +9,6 @@ gir = "gir"
 
 [default]
 extend-ignore-words-re = [
-"./pn.",
-"^.__pn.",
+"[.]/pn[.]",
+"[.]__pn[.]",
 ]
