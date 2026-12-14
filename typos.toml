@@ -1,14 +1,14 @@
 [files]
 extend-exclude = ["pnpm-lock.yaml", "public/**"]
 
-# define exceptions for false positives
-[default.extend-words]
-ND = "ND"
-mapp = "mapp"
-gir = "gir"
-
 [default]
 extend-ignore-words-re = [
 "[.]/pn[.]",
 "[.]__pn[.]",
 ]
+
+# define exceptions for false positives
+[default.extend-words]
+ND = "ND"
+mapp = "mapp"
+gir = "gir"
