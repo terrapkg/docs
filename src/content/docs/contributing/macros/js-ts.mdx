@@ -1046,7 +1046,7 @@ A port of `%cargo_vendor_manifest_online` that points to the Tauri app's Cargo.t
 
 #### %tauri_license_preamble
 
-A port of [`%cargo_license_preamble`](/contributing/macros/rust#cargo_license_preable) Tauri app's Cargo.toml.
+A port of [`%cargo_license_preamble`](/contributing/macros/rust#cargo_license_preamble) Tauri app's Cargo.toml.
 
 Available flags:
 - `-f <…>`: Should be the same as the features that were passed to the Tauri build.
@@ -1478,7 +1478,7 @@ A functional macro that tells other macros if Electron is bundled or if the pack
 
 ### %_electron_files_prefix
 
-The file prefix for the file created by [`%save_electron_files`](#save_electron_files).
+The file prefix for the file created by [`%electron_save_files`](#electron_save_files).
 
 Expands to: <Code code={`%{name}-%{version}-%{release}.%{_electron_cpu}`} inline />
 
@@ -1502,7 +1502,7 @@ This macro is created when using the `-F` option in `%electron_install`. It's us
 
 ### %detect_webapp_builder
 
-Detects the webapp build framework in use and writes it to [`%__webapp_tool_file`](#webapp_tool_file) so macros called later can refer to it.
+Detects the webapp build framework in use and writes it to [`%__webapp_tool_file`](#__webapp_tool_file) so macros called later can refer to it.
 
 ### %_pnpm_major_version
 
