@@ -2,7 +2,7 @@
 extend-exclude = ["pnpm-lock.yaml", "public/**"]
 
 [default]
-extend-ignore-words-re = [".+/pn[.]+", ".+__pn.+"]
+extend-ignore-words-re = ["[a-zA-Z]/pn[a-zA-Z]", "[a-zA-Z]__pn[a-zA-Z]"]
 
 # define exceptions for false positives
 [default.extend-words]
