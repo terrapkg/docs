@@ -6,3 +6,9 @@ extend-exclude = ["pnpm-lock.yaml", "public/**"]
 ND = "ND"
 mapp = "mapp"
 gir = "gir"
+
+[default]
+extend-ignore-words-re = [
+"^.*/pn$",
+"^.*__pn$",
+]
