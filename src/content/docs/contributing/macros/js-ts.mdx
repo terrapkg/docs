@@ -1248,7 +1248,7 @@ Available flags:
 - `-i`: "Install only." For if you need to prep in multiple directories (such as with some monorepo projects).
   - If using `%npm_prep` multiple times, `%npm_prep` *without* the `-i` flag should be run in whatever directory holds the `package.json` containing the webapp dependencies (usually the top-level directory), and all other runs should be without `-i`.
 - `-N`: `--no-package-lock` *fully* ignores package lock. SHOULD NOT be used unless the lockfile is broken. And if it is necessary, upstream should be informed.
-- `-U`: "Unlocked." Do not strictly lock depdendencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
+- `-U`: "Unlocked." Do not strictly lock dependencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
 
 <SearchTerra macroname="npm_prep" />
 
@@ -1285,7 +1285,7 @@ Available flags:
 - `-i`: "Install only." For if you need to prep in multiple directories (such as with some monorepo projects).
   - If using `%bun_prep` multiple times, `%bun_prep` *without* the `-i` flag should be run in whatever directory holds the `package.json` containing the webapp dependencies (usually the top-level directory), and all other runs should be without `-i`.
 - `-R`: "Remove lock." Remove a lockfile. SHOULD NOT be used unless the lockfile is broken. And if it is necessary, upstream should be informed.
-- `-U`: "Unlocked." Do not strictly lock depdendencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
+- `-U`: "Unlocked." Do not strictly lock dependencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
 
 <SearchTerra macroname="bun_prep" />
 
@@ -1317,7 +1317,7 @@ Available flags:
 - `-F`: "Force." Overwrite existing installation (if any exists).
 - `-i`: "Install only." For if you need to prep in multiple directories (such as with some monorepo projects).
   - If using `%deno_prep` multiple times, `%deno_prep` *without* the `-i` flag should be run in whatever directory holds the `package.json` containing the webapp dependencies (usually the top-level directory), and all other runs should be without `-i`.
-- `-U`: "Unlocked." Do not strictly lock depdendencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
+- `-U`: "Unlocked." Do not strictly lock dependencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
 
 <SearchTerra macroname="deno_prep" />
 
@@ -1350,7 +1350,7 @@ Available flags:
 - `-i`: "Install only." For if you need to prep in multiple directories (such as with some monorepo projects).
   - If using `%pnpm_prep` multiple times, `%pnpm_prep` *without* the `-i` flag should be run in whatever directory holds the `package.json` containing the webapp dependencies (usually the top-level directory), and all other runs should be without `-i`.
 - `-N`: `--no-frozen-lockfile`. Explicitly unlocks the dependencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
-- `-U`: "Unlocked." Do not strictly lock depdendencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
+- `-U`: "Unlocked." Do not strictly lock dependencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
 
 <SearchTerra macroname="pnpm_prep" />
 
@@ -1383,7 +1383,7 @@ Available flags:
 - `-i`: "Install only." For if you need to prep in multiple directories (such as with some monorepo projects).
   - If using `%yarn_prep` multiple times, `%yarn_prep` *without* the `-i` flag should be run in whatever directory holds the `package.json` containing the webapp dependencies (usually the top-level directory), and all other runs should be without `-i`.
 - `-N`: `--no-lockfile`. Ignored the lockfile. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified. **Does not work on Yarn Berry.**
-- `-U`: "Unlocked." Do not strictly lock depdendencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
+- `-U`: "Unlocked." Do not strictly lock dependencies. SHOULD NOT be used unless needed, and if the cause is a broken lock upstream should be notified.
 
 <SearchTerra macroname="yarn_prep" />
 
