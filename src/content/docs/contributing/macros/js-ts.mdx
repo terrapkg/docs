@@ -586,7 +586,7 @@ For example, if you build a package with PNPM 10, the package in the Fedora repo
 
 Sets the NPM environment variables and PNPM config environment variables.
 
-Expands to: <Code code={`%{npm_common_envvars} PNPM_HOME=%{_pnpm_home} PNPM_CONFIG_STORE_DIR=%{_pnpm_store} PNPM_CONFIG_STATE_DIR=%{_pnpm_state} PNPM_CONFIG_LOGLEVEL=%{?__pnpm_log_level}%{!?__pnpm_log_level:%{__npm_log_level}} PNPM_CONFIG_COLOR=%{?__pnpm_color}%{!?__pnpm_color:%{__npm_color}} PNPM_CONFIG_WORKSPACE_CONCURRENCY=${RPM_BUILD_NCPUS} PNPM_CONFIG_PREFER_OFFLINE=true`} lang={RPMSpec} inline />
+Expands to: <Code code={`%{npm_common_envvars} PNPM_HOME=%{_pnpm_home} PNPM_CONFIG_STORE_DIR=%{_pnpm_store} PNPM_CONFIG_STATE_DIR=%{_pnpm_state} PNPM_CONFIG_LOGLEVEL=%{?__pnpm_log_level}%{!?__pnpm_log_level:%{__npm_log_level}} PNPM_CONFIG_COLOR=%{?__pnpm_color}%{!?__pnpm_color:%{__npm_color}} PNPM_CONFIG_WORKSPACE_CONCURRENCY=\${RPM_BUILD_NCPUS} PNPM_CONFIG_PREFER_OFFLINE=true`} lang={RPMSpec} inline />
 
 <SearchTerra macroname="pnpm_common_envvars" />
 
@@ -768,7 +768,7 @@ SHOULD be used in place of calling `yarn dlx` itself.
 
 A macro that runs a script on each Yarn workspace. This is its own macro outside of `%yarn_build` because it's more involved than running one or two standalone scripts. Runs whatever is passed to it.
 
-Expands to: <Code code={`%{__yarn} workspaces foreach -j${RPM_BUILD_NCPUS} --verbose %*`} lang={RPMSpec} inline />
+Expands to: <Code code={`%{__yarn} workspaces foreach -j\${RPM_BUILD_NCPUS} --verbose %*`} lang={RPMSpec} inline />
 
 #### %yarn_audit
 
