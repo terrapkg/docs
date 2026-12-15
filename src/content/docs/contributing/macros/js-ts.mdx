@@ -94,7 +94,7 @@ Prepare a Node module for build steps.
 Available flags:
 - `-n <…>` MUST be used to define <Code code={`%{npm_name}`} lang={RPMSpec} inline /> if it was not defined as a global macro.
 
-<SearchTerra macroname="npm_prep" />
+<SearchTerra macroname="node_module_prep" />
 
 ### %fetch_node_tests
 
@@ -133,7 +133,7 @@ Real package example:
 ./bin/%{npm_name}$_js --limitAttributes licenses --out LICENSE.modules
 ```
 
-<SearchTerra macroname="npm_install" />
+<SearchTerra macroname="node_module_install" />
 
 ### %node_self_test
 
@@ -201,7 +201,7 @@ OR:
 
 The above would create a `LICENSE.modules` file which can then be packaged using <Code code={`%license LICENSE.modules`} lang={RPMSpec} inline />.
 
-<SearchTerra macroname="npm_license" />
+<SearchTerra macroname="node_module_license" />
 
 ### %node_module_license_summary
 
@@ -209,7 +209,7 @@ Outputs a summary of the bundled licenses. Useful for determining what to put in
 
 Expands to: `%{__node_module_license_checker} --summary`
 
-<SearchTerra macroname="npm_license_summary" />
+<SearchTerra macroname="node_module_license_summary" />
 
 ## JavaScript Package Managers
 
