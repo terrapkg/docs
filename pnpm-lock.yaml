@@ -94,8 +94,8 @@ importers:
         specifier: ^7.0.2009
         version: 7.0.2009
       sitemapper:
-        specifier: ^4.1.6
-        version: 4.1.6
+        specifier: ^4.1.10
+        version: 4.1.10
       starlight-links-validator:
         specifier: ^0.27.1
         version: 0.27.1(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
@@ -2394,9 +2394,6 @@ packages:
   html-whitespace-sensitive-tag-names@3.0.1:
     resolution: {integrity: sha512-q+310vW8zmymYHALr1da4HyXUQ0zgiIwIicEfotYPWGN0OJVEN/58IJ3A4GBYcEq3LGAZqKb+ugvP0GNB9CEAA==}
 
-  http-cache-semantics@4.2.0:
-    resolution: {integrity: sha512-dTxcvPXqPvXBQpq5dUr6mEMJX4oIEFv6bwom3FDwKRDsuIjjJGANqhBuoAn9c1RQJIdAKav33ED65E2ys+87QQ==}
-
   http-cache-semantics@4.3.0:
     resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
 
@@ -3075,8 +3072,8 @@ packages:
     engines: {node: '>=20.19.5', npm: '>=10.8.2'}
     hasBin: true
 
-  sitemapper@4.1.6:
-    resolution: {integrity: sha512-EI2dvLWzPw7+FI6LQPjdo6P4IZ4HFv0vNmssE3Hloqq/sVO9URGMPmrcP4PCNgydCBGIETAZnVmW86h8vwbHrA==}
+  sitemapper@4.1.10:
+    resolution: {integrity: sha512-IlkG324+xO9OrJYWXzDHtdaPMZuNzcxwoQvvumUn3+Y/2sMF4v/Lw4QItCu1b6yj6Ab9jRuuws4XlBYr1lPf2w==}
     engines: {node: '>= 18.0.0'}
     hasBin: true
 
@@ -5257,7 +5254,7 @@ snapshots:
     dependencies:
       '@types/http-cache-semantics': 4.2.0
       get-stream: 6.0.1
-      http-cache-semantics: 4.2.0
+      http-cache-semantics: 4.3.0
       keyv: 4.5.4
       mimic-response: 4.0.0
       normalize-url: 8.1.1
@@ -5785,8 +5782,6 @@ snapshots:
   html-void-elements@3.0.0: {}
 
   html-whitespace-sensitive-tag-names@3.0.1: {}
-
-  http-cache-semantics@4.2.0: {}
 
   http-cache-semantics@4.3.0: {}
 
@@ -6642,7 +6637,7 @@ snapshots:
       arg: 5.0.2
       sax: 1.6.1
 
-  sitemapper@4.1.6:
+  sitemapper@4.1.10:
     dependencies:
       fast-xml-parser: 5.12.1
       got: 13.0.0
