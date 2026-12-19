@@ -50,10 +50,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.1",
     "@cloudflare/vite-plugin": "^2.2.0",
     "@iconify/json": "^2.2.569",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.0",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
