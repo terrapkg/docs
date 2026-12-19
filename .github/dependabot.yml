@@ -9,7 +9,7 @@ updates:
       astro:
         patterns: ["astro", "@astrojs*"]
       d2:
-        patterns: ["astro-d2", "@terrastruct/d2"]
+        patterns: ["astro-d2", "@d2lang*"]
       icons:
         patterns: ["lucide-react", "unplugin-icons", "@iconify*"]
       oxc:
