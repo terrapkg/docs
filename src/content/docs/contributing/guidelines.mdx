@@ -87,16 +87,16 @@ A (potentially non-exhaustive) list of <Code code={`BuildSystem`} lang={RPMSpec}
 - rebar3
 - cargo (NOT supported in Terra, see below)
 
-Terra's `anda-srpm-macros` currently provides the following <Code code={`BuildSystem`} lang={RPMSpec} inline />s:
+Terra currently provides the following <Code code={`BuildSystem`} lang={RPMSpec} inline />s:
 
-- [terra_cargo](/contributing/langs/rust#buildsystem-terra_cargo)
-- [nimble](/contributing/langs/nim#buildsystem-nimble)
-- [terra_cabal](/contributing/langs/haskell#buildsystem-terra_cabal)
+- [terra_cargo](/contributing/langs/rust#buildsystem-terra_cargo), provided by `terra-cargo-rpm-macros`.
+- [nimble](/contributing/langs/nim#buildsystem-nimble), provided by `terra-nim-rpm-macros`.
+- [terra_cabal](/contributing/langs/haskell#buildsystem-terra_cabal), provided by `terra-cabal-rpm-macros`.
 
 ## Shell Completions
 
 - Each shell completion file SHOULD be in its own subpackage.
-- SHOULD use the [`%pkg_completion` macro](/contributing/macros/terra#pkg_completion).
+- SHOULD use the [`%pkg_completion` macro](/contributing/macros/terra#pkg_completion) (provided by `terra-srpm-macros`).
   - Currently supported shell completions:
     - bash
     - elvish
@@ -106,7 +106,7 @@ Terra's `anda-srpm-macros` currently provides the following <Code code={`BuildSy
 
 ## Development and Shared Libraries
 
-You SHOULD try to use the [`%pkg_devel_files`, `%pkg_libs_files` and `%pkg_static_files` macros](/contributing/macros/terra#subpackages).
+You SHOULD try to use the [`%pkg_devel_files`, `%pkg_libs_files` and `%pkg_static_files` macros](/contributing/macros/terra#subpackages) (provided by `terra-srpm-macros`).
 
 Shared library packages SHOULD be suffixed with <Code code={`-libs`} lang={RPMSpec} inline />.
 These packages SHOULD NOT contain anything **except**:
@@ -216,10 +216,11 @@ To install the `.desktop` file:
 3. Install it
 4. List it in the <Code code={`%files`} lang={RPMSpec} inline /> section
 
-It is RECOMMENDED to use the [`%_appsdir` macro](/contributing/macros/terra#_appsdir) instead of `%_datadir/applications/`, and to use the [`%desktop_file_install` macro](/contributing/macros/terra#desktop_file_install).
+It is RECOMMENDED to use the [`%_appsdir` macro](/contributing/macros/terra#_appsdir) instead of `%_datadir/applications/` (provided by `terra-rpm-macros`), and to use the [`%desktop_file_install` macro](/contributing/macros/terra#desktop_file_install) (provided by `terra-desktop-files-rpm-macros`).
 With [NeoHtop package] as the example:
 
 ```rpmspec
+BuildRequires:  terra-desktop-files-rpm-macros
 Source1:  NeoHtop.desktop
 
 ...
@@ -239,7 +240,7 @@ Source1:  NeoHtop.desktop
 You MUST validate your `.desktop` file. To do this, add the following to your spec file:
 
 ```rpmspec
-BuildRequires:  desktop-file-utils
+BuildRequires:  terra-desktop-files-rpm-macros
 
 ...
 
@@ -271,7 +272,7 @@ Source1:  NeoHtop.desktop
 
 ...
 
-BuildRequires:  desktop-file-utils
+BuildRequires:  terra-desktop-files-rpm-macros
 
 %install
 ...
