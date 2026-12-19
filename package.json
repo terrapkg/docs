@@ -32,14 +32,14 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
-    "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/react": "^7.1.9",
-    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/starlight": "^0.43.3",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@d2lang/d2": "^0.4.0",
     "@lunariajs/core": "^0.3.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
+    "astro": "^7.5.2",
     "astro-d2": "^0.15.0",
     "lucide-react": "^1.92.0",
     "react": "^19.3.1",
@@ -64,5 +64,6 @@
     "oxlint-tsgolint": "^7.0.2009",
     "sitemapper": "^4.1.10",
     "starlight-links-validator": "^0.27.2"
-  }
+  },
+  "packageManager": "pnpm@12.16.1"
 }
