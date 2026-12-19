@@ -23,15 +23,15 @@ importers:
       '@astrojs/starlight-tailwind':
         specifier: ^5.0.0
         version: 5.0.0(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(tailwindcss@4.3.5)
+      '@d2lang/d2':
+        specifier: ^0.4.0
+        version: 0.4.0
       '@lunariajs/core':
         specifier: ^0.3.0
         version: 0.3.0(supports-color@10.2.2)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@terrastruct/d2':
-        specifier: ^0.3.0
-        version: 0.3.0
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -556,6 +556,10 @@ packages:
 
   '@d2lang/d2@0.1.34':
     resolution: {integrity: sha512-35m2DaRUgeBy1cFbF9XEGIuaN/pMWrqkJtGj/tsq7OrU4N8degbY80Js7Mw7UeuE+fwGpxdZaGckEUVOPAj7CA==}
+
+  '@d2lang/d2@0.4.0':
+    resolution: {integrity: sha512-C71L+DcO+GriRbjfo9X+nVh6JKKmtD0H8WR2V5xaH1mtY/aN1J1+AlXxRe50r3vapZCjeQ92D0LoO3KMxgAWqw==}
+    hasBin: true
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -1824,11 +1828,6 @@ packages:
     resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
-
-  '@terrastruct/d2@0.3.0':
-    resolution: {integrity: sha512-PlN8CEBGszjbHbd3Vs46UIJ5AftnZNAbsPrC5iN2ga9zcLGb04Hure88fwodnRUUtUXqRLyHPn0Q0841qPTq0g==}
-    deprecated: '@terrastruct/d2 has moved to @d2lang/d2. Please migrate to @d2lang/d2.'
-    hasBin: true
 
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
@@ -4319,6 +4318,8 @@ snapshots:
 
   '@d2lang/d2@0.1.34': {}
 
+  '@d2lang/d2@0.4.0': {}
+
   '@emmetio/abbreviation@2.3.3':
     dependencies:
       '@emmetio/scanner': 1.0.4
@@ -5169,8 +5170,6 @@ snapshots:
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-
-  '@terrastruct/d2@0.3.0': {}
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
