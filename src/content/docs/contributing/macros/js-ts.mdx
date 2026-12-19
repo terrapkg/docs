@@ -289,7 +289,7 @@ Expands to: <Code code={`/usr/bin/env %{npm_common_envvars} %{?with_vendored_nod
 
 Audit with NPM if package uses bundled Node module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
 
-Vulnerabilities for Node modules __not bundled in the final package__ SHOULD NOT be fixed. If a vulnerability is found *only* in build dependencies, you are fine to leave it as is.
+It is fine to ignore vulnerabilities found in dependencies if they are __not bundled in the final package__.
 
 <SearchTerra macroname="npm_audit" />
 
@@ -297,7 +297,9 @@ Vulnerabilities for Node modules __not bundled in the final package__ SHOULD NOT
 
 Fix vulnerabilities found using <Code code={`%npm_audit`} lang={RPMSpec} inline />. Should be used in <Code code={`%prep`} lang={RPMSpec} inline /> section.
 
-Installed packages with fixed dependencies SHOULD be tested first to make sure the applied fix did not cause any issues.
+You **do not** need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+Installed packages with fixed dependencies SHOULD be tested first to make sure the applied fix did not cause any runtime issues.
 
 Available flags:
 - <Code code={`-d`} lang={RPMSpec} inline /> will run with <Code code={`--dry-run`} lang={RPMSpec} inline /> so you can check what the fix would do.
@@ -405,13 +407,25 @@ SHOULD be used in place of calling `bunx` or `bun x` itself.
 
 Audit with Bun if package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
 
-You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+It is fine to ignore vulnerabilities found in dependencies if they are __not bundled in the final package__.
 
 <SearchTerra macroname="bun_audit" />
 
 #### %bun_audit_fix
 
 Fix dependency vulnerabilities found with Bun.
+
+You **do not** need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+Installed packages with fixed dependencies SHOULD be tested first to make sure the applied fix did not cause any runtime issues.
+
+Example:
+
+```rpmspec
+%prep
+%autosetup
+%bun_audit_fix
+```
 
 <SearchTerra macroname="bun_audit_fix" />
 
@@ -497,6 +511,8 @@ SHOULD be used in place of calling `denox` or `deno x` itself.
 
 Audit with Deno if package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
 
+It is fine to ignore vulnerabilities found in dependencies if they are __not bundled in the final package__.
+
 Expands to: <Code code={`/usr/bin/env NPM_CONFIG_AUDIT_LEVEL=low %{deno_common_envvars} /usr/bin/deno audit --level=low --ignore-unfixable --socket`} lang={RPMSpec} inline />
 
 <Aside>
@@ -504,6 +520,24 @@ Expands to: <Code code={`/usr/bin/env NPM_CONFIG_AUDIT_LEVEL=low %{deno_common_e
 </Aside>
 
 <SearchTerra macroname="deno_audit" />
+
+#### %deno_audit_fix
+
+Fix dependency vulnerabilities found with Deno.
+
+You **do not** need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+Installed packages with fixed dependencies SHOULD be tested first to make sure the applied fix did not cause any runtime issues.
+
+Example:
+
+```rpmspec
+%prep
+%autosetup
+%deno_audit_fix
+```
+
+<SearchTerra macroname="deno_audit_fix" />
 
 #### %deno_approve_scripts
 
@@ -658,7 +692,7 @@ Usecase examples:
 
 Audit with PNPM if the package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
 
-You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+It is fine to ignore vulnerabilities found in dependencies if they are __not bundled in the final package__.
 
 <SearchTerra macroname="pnpm_audit" />
 
@@ -666,7 +700,15 @@ You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not
 
 Fix security issues in dependencies using PNPM.
 
-Expands to: <Code code={`/usr/bin/env NPM_CONFIG_AUDIT_LEVEL=low %{pnpm_common_envvars} %{?with_vendored_pnpm:PATH="%{_pnpm_home}/bin:$PATH" %{_pnpm_home}/bin/pnpm} %{!?with_vendored_pnpm:/usr/bin/pnpm} audit --fix`} lang={RPMSpec} inline />
+You **do not** need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+
+Installed packages with fixed dependencies SHOULD be tested first to make sure the applied fix did not cause any runtime issues.
+
+```rpmspec
+%prep
+%autosetup
+%pnpm_audit_fix
+```
 
 <SearchTerra macroname="pnpm_audit_fix" />
 
