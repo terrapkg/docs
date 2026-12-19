@@ -6,22 +6,14 @@
     "./worker-configuration.d.ts",
     "./.cloudflare/types/index.d.ts"
   ],
-  "exclude": [
-    "dist"
-  ],
+  "exclude": ["dist"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
-      "@/*": [
-        "./*"
-      ],
-      "~/*": [
-        "./src/*"
-      ]
+      "@/*": ["./*"],
+      "~/*": ["./src/*"]
     },
-    "types": [
-      "unplugin-icons/types/astro"
-    ]
+    "types": ["unplugin-icons/types/astro"]
   }
 }
