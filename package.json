@@ -64,5 +64,6 @@
     "oxlint-tsgolint": "^7.0.2009",
     "sitemapper": "^4.1.10",
     "starlight-links-validator": "^0.27.2"
-  }
+  },
+  "packageManager": "pnpm@12.16.1"
 }
