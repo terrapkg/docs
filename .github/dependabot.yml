@@ -8,6 +8,8 @@ updates:
     groups:
       astro:
         patterns: ["astro", "@astrojs*"]
+      cloudflare:
+        patterns: ["*cloudflare*", "cf"]
       d2:
         patterns: ["astro-d2", "@d2lang*"]
       icons:
