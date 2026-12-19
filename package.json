@@ -27,10 +27,11 @@
     "lint": "oxlint --type-aware",
     "lint:ci": "oxlint --type-aware --format github",
     "test": "playwright install chromium && playwright test",
-    "test:ci": "playwright test"
+    "test:ci": "playwright test",
+    "deploy": "cf deploy"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/react": "^7.1.9",
     "@astrojs/starlight": "^0.43.2",
@@ -51,12 +52,14 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.13.0",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@iconify/json": "^2.2.569",
     "@playwright/test": "^1.64.1",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "cf": "^1.2.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
