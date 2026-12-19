@@ -65,5 +65,5 @@
     "sitemapper": "^4.1.10",
     "starlight-links-validator": "^0.27.2"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.30.1"
 }
