@@ -819,7 +819,7 @@ Expands to: <Code code={`%{__yarn} workspaces foreach -j\${RPM_BUILD_NCPUS} --ve
 
 Audit Yarn if the package uses bundled JavaScript module dependencies. For use in the <Code code={`%check`} lang={RPMSpec} inline /> section.
 
-You SHOULD NOT need to fix vulnerabilities for JavaScript modules that are __not bundled in the final package__. This means if a vulnerability is found *only* in build dependencies, you are fine to leave them be.
+It is fine to ignore vulnerabilities found in dependencies if they are __not bundled in the final package__.
 
 <SearchTerra macroname="yarn_audit" />
 
