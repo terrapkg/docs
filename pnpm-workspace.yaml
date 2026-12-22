@@ -2,8 +2,6 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
-minimumReleaseAgeExclude:
-  - cf@1.2.0
 packages:
   - "."
 packageExtensions:
