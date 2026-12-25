@@ -17,8 +17,8 @@ jobs:
     name: Overview
     permissions:
       contents: read
-      pull-requests: write
       issues: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,5 +34,4 @@ jobs:
           runtime: node@lts
 
       - name: Generate Lunaria Overview
-        # lunaria has weird stuff with their actions, so this will need to be manually updated since they do new releases using branches instead of tags (??????).
-        uses: lunariajs/action@e5ab09c3c8353fa80786d8c2149873ba3978a3a7 # v0.2.0
+        uses: lunariajs/action@fb6be638db02f58f6e5e5ec125f5505e208adde2 # v0.4.0
