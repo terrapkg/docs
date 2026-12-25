@@ -46,26 +46,6 @@ This may seem like a directory to place the application itself into, but this di
 
 <SearchTerra macroname="_appsdir" />
 
-### %_deno_dir
-
-The directory that Deno's files and cache are stored in.
-
-Expands to: <Code code={`%{rpmbuilddir}/.deno`} lang={RPMSpec} inline />
-
-Used for [Deno macros](/contributing/macros/js-ts#deno).
-
-<SearchTerra macroname="_deno_dir" />
-
-### %_deno_install_root
-
-Directory where Deno installs dependency packages.
-
-Expands to: <Code code={`%{_deno_dir}/bin`} lang={RPMSpec} inline />
-
-Used for [Deno macros](/contributing/macros/js-ts#deno).
-
-<SearchTerra macroname="_deno_install_root" />
-
 ### %_dracut_confdir
 
 The directory where Dracut config provided by system packages should be installed to.
@@ -155,14 +135,6 @@ The directory that SHOULD be used when installing desktop `.desktop` files from 
 Expands to: <Code code={`%rpmbuilddir%{?buildsubdir:/%buildsubdir}/terra-nimbleDir/`} lang={RPMSpec} inline />
 
 <SearchTerra macroname="__nimble_dir" />
-
-### %_npm_cache_dir
-
-Expands to: <Code code={`%{rpmbuilddir}/.npm`} lang={RPMSpec} inline />
-
-Used with [JavaScript package manager macros](/contributing/macros/js-ts#javascript-package-managers), especially [NPM macros](/contributing/macros/js-ts#npm).
-
-<SearchTerra macroname="_npm_cache_dir" />
 
 ### %nushell_completions_dir
 
@@ -547,31 +519,31 @@ SHOULD be used in place of `go-task` if using Go Task.
 These macros are ONLY used by other macros in their expansion processes, as programmed [here](https://github.com/terrapkg/srpm-macros).
 These are documented ONLY for development and completion sake.
 
-### %__anda_develfiles
+### %__terra_develfiles
 
-Expands to: <Code code={`%_anda_srpm_macros_dir/find-develinfo.sh %buildroot > anda-develfiles.list`} lang={RPMSpec} inline />
+Expands to: <Code code={`%_terra_srpm_macros_dir/find-develinfo.sh %buildroot > terra-develfiles.list`} lang={RPMSpec} inline />
 Used as a macro within [`%pkg_devel_files`](#pkg_devel_files).
 
-### %__anda_libsfiles
+### %__terra_libsfiles
 
-Expands to: <Code code={`%_anda_srpm_macros_dir/find-libsinfo.sh %buildroot > anda-libsfiles.list`} lang={RPMSpec} inline />
+Expands to: <Code code={`%_terra_srpm_macros_dir/find-libsinfo.sh %buildroot > terra-libsfiles.list`} lang={RPMSpec} inline />
 Used as a macro within [`%pkg_libs_files`](#pkg_libs_files).
 
-### %_anda_srpm_macros_dir
+### %_terra_srpm_macros_dir
 
-Expands to: `/usr/libexec/anda-srpm-macros`
-Anda directory for scripts such as `find-develinfo.sh` used by <Code code={`%__anda_develfiles`} lang={RPMSpec} inline />, which is used in [`%pkg_devel_files`](#pkg_devel_files).
+Expands to: `/usr/libexec/terra-srpm-macros`
+Anda directory for scripts such as `find-develinfo.sh` used by <Code code={`%__terra_develfiles`} lang={RPMSpec} inline />, which is used in [`%pkg_devel_files`](#pkg_devel_files).
 
-### %__anda_staticfiles
+### %__terra_staticfiles
 
-Expands to: <Code code={`%_anda_srpm_macros_dir/find-staticinfo.sh %buildroot > anda-staticfiles.list`} lang={RPMSpec} inline />
-Creates anda-staticfiles.list file in <Code code={`%{buildroot}`} lang={RPMSpec} inline /> to be used by [`%pkg_static_files`](#pkg_static_files).
+Expands to: <Code code={`%_terra_srpm_macros_dir/find-staticinfo.sh %buildroot > terra-staticfiles.list`} lang={RPMSpec} inline />
+Creates terra-staticfiles.list file in <Code code={`%{buildroot}`} lang={RPMSpec} inline /> to be used by [`%pkg_static_files`](#pkg_static_files).
 
 ### %__update_desktop_database
 
 Expands to: <Code code={`/usr/bin/update-desktop-database`} lang={RPMSpec} inline />
 This is not used as there is no reason not to use `%update_desktop_database`.
 
-### %desktop_file_args
+### %trim
 
-This macro is created when using the `-F` option in `%electron_install`. It's used to pass the appropriate Exec arguments to `desktop-file-install` and has no other use.
+A macro that removes empty lines of any kind, including ones created by excessively long whitespace at the end of lines. Used only in other macros.
