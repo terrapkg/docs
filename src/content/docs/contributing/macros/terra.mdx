@@ -1,6 +1,6 @@
 ---
 title: "Terra Macros"
-description: "Documentation on the macros included in the anda-srpm-macros package, available in all Terra packages"
+description: "Documentation on the macros included in the terra-rpm-macros and terra-srpm-macros packages, available in all Terra packages"
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -10,12 +10,12 @@ import RPMSpec from "@/components/spec.json";
 
 Terra provides custom RPM and SRPM macros to ease packaging and better integrate our workflow. Please use these macros when possible when contributing to Terra.
 
-These are provided in the `anda-srpm-macros` package.
+Unless otherwise states, these macros are provided in the `terra-rpm-macros` or `terra-srpm-macros` packages.
 
 You may need to refer to the [Terra packaging guidelines](/contributing/guidelines) for non-macro related Terra guidelines.
 If you're looking for documentation on our MetaInfo macros, check that out [here](/contributing/appstream).
 
-If you would like to contribute to these macros, check out the [macros repository](https://github.com/terrapkg/srpm-macros).
+If you would like to contribute to these macros, check out the [macros repository](https://github.com/terrapkg/terra-rpm-macros).
 
 For upstream macros available in Fedora/Terra, check out our unofficial [macros list](https://developer.fyralabs.com/rpm/macros).
 
@@ -146,12 +146,6 @@ Expands to: <Code code={`%_datadir/applications`} lang={RPMSpec} inline />
 The directory that SHOULD be used when installing desktop `.desktop` files from a package using the Kf6 (KDE Framework 6).
 
 <SearchTerra macroname="_kf6_appsdir" />
-
-### #__nimble_dir
-
-Expands to: <Code code={`%rpmbuilddir%{?buildsubdir:/%buildsubdir}/terra-nimbleDir/`} lang={RPMSpec} inline />
-
-<SearchTerra macroname="__nimble_dir" />
 
 ### %nushell_completions_dir
 

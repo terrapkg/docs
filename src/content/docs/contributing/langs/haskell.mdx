@@ -33,7 +33,7 @@ Applications use the Cabal macros to become deterministic. Libraries follow Fedo
 Packages that ship executables SHOULD use [`BuildSystem: terra_cabal`](#buildsystem-terra_cabal), instead of packaging every dependency as a `ghc-*` library.
 Dependencies come from Hackage during <Code code={`%prep`} lang={RPMSpec} inline /> and link statically into the executable, which is built with GHC 9.12's `-fobject-determinism`.
 
-- You MUST add <Code code={`BuildRequires: anda-srpm-macros`} lang={RPMSpec} inline /> and <Code code={`BuildRequires: %{cabal_buildrequires}`} lang={RPMSpec} inline /> to your spec.
+- You MUST add <Code code={`BuildRequires: terra-cabal-rpm-macros`} lang={RPMSpec} inline /> and <Code code={`BuildRequires: %{cabal_buildrequires}`} lang={RPMSpec} inline /> to your spec.
 - You MUST ship a `cabal.project.freeze` as a <Code code={`Source:`} lang={RPMSpec} inline /> and pass it to the prep stage with <Code code={`BuildOption(prep): -f %{SOURCE1}`} lang={RPMSpec} inline />. The freeze pins dependencies' versions, build flags, and the Hackage index-state.
 - You SHOULD NOT set <Code code={`%cabal_index_state`} lang={RPMSpec} inline /> once the spec ships a freeze. Only use it while generating the freeze.
 - You SHOULD NOT lower <Code code={`%cabal_ghc_version`} lang={RPMSpec} inline /> below 9.12. Older GHCs can't produce deterministic objects.

@@ -30,6 +30,12 @@ You can use these macros in a spec file by adding `terra-nim-rpm-macros` to <Cod
 
 ## Nim
 
+### #__nimble_dir
+
+Expands to: <Code code={`%rpmbuilddir%{?buildsubdir:/%buildsubdir}/terra-nimbleDir/`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__nimble_dir" />
+
 ### %nim_prep
 
 Set up build environment with required packages via `nimble setup`.
