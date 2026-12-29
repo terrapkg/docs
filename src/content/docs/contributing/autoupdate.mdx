@@ -110,6 +110,17 @@ rpm.version(codeberg("ravachol/kew")); // gets latest version tag from Codeberg,
 
 Replace `ravachol/kew` with the Codeberg link, minus the `https://codeberg.org/`.
 
+### Generic Git Repo Tagged Version Tracking
+
+To track the release versions of a package hosted on an arbitrary git repo:
+
+```ts
+// An example of AndaX update script.
+rpm.version(git_tag("https://repo.dec05eba.com/gpu-screen-recorder-ui")); // Gets latest version tag from git, and updates the RPM `Version:` tag.
+```
+
+Replace `https://repo.dec05eba.com/gpu-screen-recorder-ui` with the Git URL of the repo.
+
 ### PyPi Version Tracking
 
 To track the release versions of a package hosted on PyPi:
