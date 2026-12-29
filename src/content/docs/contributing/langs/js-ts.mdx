@@ -55,18 +55,20 @@ The general guidelines for building webapps are:
 - Use our [JavaScript package manager macros](/contributing/macros/js-ts#javascript-package-managers) and/or [webapp build macros](/contributing/macros/js-ts#webapp-build-macros).
 - Use appropriate [Electron macros](/contributing/macros/js-ts#electron) for Electron apps.
 - Use appropriate [Tauri macros](/contributing/macros/js-ts#tauri) for Tauri apps.
-- Add the correct JavaScript package manager to your build dependencies.
+- Add the correct JavaScript package manager macro package to your build dependencies.
   - Examples:
   - ```rpmspec
-    BuildRequires: bun-bin
-    BuildRequires: deno
-    BuildRequires: pnpm
-    BuildRequires: yarnpkg
+    BuildRequires: terra-npm-rpm-macros
+    BuildRequires: terra-bun-rpm-macros
+    BuildRequires: terra-deno-rpm-macros
+    BuildRequires: terra-pnpm-rpm-macros
     ```
 
 # Electron
 
 These are guidelines for packaging [Electron](https://www.electronjs.org) apps.
+
+MUST add <Code code={`BuildRequires: terra-electron-rpm-macros`} lang={RPMSpec} inline />
 
 <Aside>
   Many Electron projects will default to building distro binary packages (such as RPMs and Debs) and this rarely works well in RPM builds. Packagers should be prepared to patch or otherwise modify the Electron Builder config to rectify this.
@@ -90,6 +92,8 @@ These are guidelines for packaging [Electron](https://www.electronjs.org) apps.
 # Tauri
 
 These are guidelines for packaging [Tauri](https://v2.tauri.app) apps.
+
+MUST add <Code code={`BuildRequires: terra-tauri-rpm-macros`} lang={RPMSpec} inline />
 
 Tauri builds webapps using Cargo and the system WebKit. For these reasons some of the [Rust](/contributing/langs/rust) guidelines also apply to Tauri. Most relevant Cargo macros have been ported into Tauri compatible ones, however it will likely still be helpful to make yourself familiar with the original macros.
 <Aside>

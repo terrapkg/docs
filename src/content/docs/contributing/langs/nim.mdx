@@ -29,8 +29,8 @@ These are guidelines for packaging projects written in [Nim](https://nim-lang.or
 
 For the official Nim language documentation, [see here](https://nim-lang.org/documentation.html).
 
-- You SHOULD add (at least!) the following build dependencies to your spec file:
-  - <Code code={`BuildRequires: nim`} lang={RPMSpec} inline />
+- You MUST add (at least!) the following build dependencies to your spec file:
+  - <Code code={`BuildRequires: terra-nim-rpm-macros`} lang={RPMSpec} inline />
 - You SHOULD use our [Nim macros](/contributing/macros/nim).
 
 In most cases, use `nimble` to download dependencies in <Code code={`%prep`} lang={RPMSpec} inline />,
@@ -79,7 +79,7 @@ URL:            https://github.com/Ultramarine-Linux/dive
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Requires:       %{_bindir}/chroot
 Requires:       %{_bindir}/mount
-BuildRequires:  nim
+BuildRequires:  terra-nim-rpm-macros
 BuildSystem:    nimble
 Provides:       dive = %{evr}
 

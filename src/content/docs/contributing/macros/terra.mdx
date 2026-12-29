@@ -34,6 +34,23 @@ For upstream macros available in Fedora/Terra, check out our unofficial [macros 
   Conversely, if there *is* a space you SHOULD assume the flag needs a space between them.
 </Aside>
 
+## Macro packages breakdown
+
+The following macro packages provide the given macros.
+Add them to your spec in the <Code code={`BuildRequires:`} lang={RPMSpec} inline /> to use in your package.
+
+### terra-rpm-macros
+Provides generic macros for use in a spec file (directory, submodule, etc. macros).
+
+### terra-desktop-files-rpm-macros
+Provides desktop file macros for use in a spec file.
+
+### terra-go-task-rpm-macros
+Provides go task macros for use in a spec file.
+
+### terra-kf6-rpm-macros
+Provides kf6 macros for use in a spec file.
+
 ## Directories
 
 These macros define certain system directories, and SHOULD be used in place of the raw directory path.

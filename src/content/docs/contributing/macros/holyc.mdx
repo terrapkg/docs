@@ -25,6 +25,8 @@ import RPMSpec from "@/components/spec.json";
 
 These macros are for building projects written in [HolyC](https://holyc-lang.com).
 
+You can use these macros in a spec file by adding `terra-holyc-rpm-macros` to <Code code={`BuildRequires:`} lang={RPMSpec} inline />
+
 ## %build_hcflags
 Build flags for HolyC. Can be called using `hcc %{build_hcflags} /path/to/file.HC`
 

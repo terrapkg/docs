@@ -25,6 +25,42 @@ import RPMSpec from "@/components/spec.json";
 
 These are macros to assist with the general packaging of applications that are written in JavaScript and/or use JavaScript runtimes such as Node.js or Bun.
 
+## Macro packages breakdown
+
+The following macro packages provide the given macros.
+Add them to your spec in the <Code code={`BuildRequires:`} lang={RPMSpec} inline /> to use in your package.
+
+### terra-npm-rpm-macros
+Provides npm macros for use in a spec file.
+
+### terra-bun-rpm-macros
+Provides bun macros for use in a spec file.
+
+### terra-deno-rpm-macros
+Provides deno macros for use in a spec file.
+
+### terra-pnpm-rpm-macros
+Provides pnpm macros for use in a spec file.
+
+### terra-yarn-rpm-macros
+Provides yarn macros for use in a spec file.
+
+### terra-electron-rpm-macros
+Provides electron macros for use in a spec file.
+
+### terra-wails-rpm-macros
+Provides wails macros for use in a spec file.
+
+### terra-webapp-rpm-macros
+Provides generic webapp macros for use in a spec file.
+Most notable (and only one you realistically need) is [`%set_javascript_build_flags`](/contributing/macros/js-ts#set_javascript_build_flags)
+
+%files -n terra-tauri-rpm-macros
+Provides tauri macros for use in a spec file.
+
+### terra-nodejs-rpm-macros
+Provides nodejs macros for use in a spec file.
+
 ## Node.js
 
 Macros for using [Node.js](https://nodejs.org). These require the use of [Fedora Node.js macros](https://docs.fedoraproject.org/en-US/packaging-guidelines/Node.js/#_macros) in the `nodejs-packaging` package.
