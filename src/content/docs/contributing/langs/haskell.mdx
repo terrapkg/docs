@@ -114,6 +114,9 @@ Example Haskell application.
 
 ## Libraries
 
+Haskell libraries SHOULD only be packaged if you are packaging an application that cannot use [`BuildSystem: terra_cabal`](#buildsystem-terra_cabal).
+An example of this is the Bluespec compiler, as it do not use cabal as a build system, but [needs a haskell library not in Fedora](https://github.com/terrapkg/packages/blob/frawhide/anda/langs/bluespec/bsc/bsc.spec#L20) to build.
+
 `ghc-*` library packages MUST follow the [Fedora Haskell Guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/Haskell/).
 If you use `cabal-rpm`, you SHOULD edit the changelog entry in accordance with our [changelog policy](/contributing/guidelines#changelog), and you MUST add the `Packager:` line.
 You MAY use a `sed` script to drop dependency versions instead of `cabal-tweak-dep-ver` or `cabal-tweak-drop-dep`.
