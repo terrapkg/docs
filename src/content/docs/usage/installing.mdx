@@ -60,9 +60,7 @@ Evernight Vista already comes with Terra out of the box, simply `dnf` away!
 
 RakuOS comes with Terra, but disables it.
 
-Edit `/usr/share/rum/repos.d/terra.repo` and change `enabled=0` to `enabled=1`
-
-Do this again for `/usr/share/rum/repos.d/terra-extra.repo` (if you would like to enable `terra-extras`).
+Run `sudo rum config-manager --set-enabled terra` to enable Terra, and `sudo rum config-manager --set-enabled terra-extras` to enable Terra Extras.
 
 Then you can simply `rum` away!
 
