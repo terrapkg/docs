@@ -42,6 +42,7 @@ User-agent: Channel3Bot
 User-agent: ChatGLM-Spider
 User-agent: ChatGPT Agent
 User-agent: ChatGPT-User
+User-agent: ClarityBot
 User-agent: Claude-Agent
 User-agent: Claude-Code
 User-agent: Claude-SearchBot
@@ -81,6 +82,7 @@ User-agent: FacebookBot
 User-agent: facebookexternalhit
 User-agent: Factset_spyderbot
 User-agent: FirecrawlAgent
+User-agent: FreeSerpAIBot
 User-agent: FriendlyCrawler
 User-agent: GeistHaus-PageFetcher
 User-agent: Gemini-Deep-Research
@@ -179,6 +181,7 @@ User-agent: quillbot.com
 User-agent: QwenBot
 User-agent: Reflectionbot
 User-agent: SBIntuitionsBot
+User-agent: Scout
 User-agent: Scrapy
 User-agent: ScryBot
 User-agent: SemrushBot-OCOB
@@ -186,7 +189,10 @@ User-agent: SemrushBot-SWA
 User-agent: Shap-User
 User-agent: ShapBot
 User-agent: Sidetrade indexer bot
+User-agent: Sofya-User
+User-agent: SofyaBot
 User-agent: Spider
+User-agent: SunriseTranscriptionReach
 User-agent: TavilyBot
 User-agent: Terra Cotta
 User-agent: TerraCotta
