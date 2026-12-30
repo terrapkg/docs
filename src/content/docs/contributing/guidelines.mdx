@@ -216,11 +216,11 @@ To install the `.desktop` file:
 3. Install it
 4. List it in the <Code code={`%files`} lang={RPMSpec} inline /> section
 
-It is RECOMMENDED to use the [`%_appsdir` macro](/contributing/macros/terra#_appsdir) instead of `%_datadir/applications/` (provided by `terra-rpm-macros`), and to use the [`%desktop_file_install` macro](/contributing/macros/terra#desktop_file_install) (provided by `terra-desktop-files-rpm-macros`).
+It is RECOMMENDED to use the [`%_appsdir` macro](/contributing/macros/terra#_appsdir) instead of `%_datadir/applications/` (provided by `terra-rpm-macros`), and to use the [`%desktop_file_install` macro](/contributing/macros/terra#desktop_file_install) (provided by `terra-desktop-file-rpm-macros`).
 With [NeoHtop package] as the example:
 
 ```rpmspec
-BuildRequires:  terra-desktop-files-rpm-macros
+BuildRequires:  terra-desktop-file-rpm-macros
 Source1:  NeoHtop.desktop
 
 ...
@@ -240,7 +240,7 @@ Source1:  NeoHtop.desktop
 You MUST validate your `.desktop` file. To do this, add the following to your spec file:
 
 ```rpmspec
-BuildRequires:  terra-desktop-files-rpm-macros
+BuildRequires:  terra-desktop-file-rpm-macros
 
 ...
 
@@ -272,7 +272,7 @@ Source1:  NeoHtop.desktop
 
 ...
 
-BuildRequires:  terra-desktop-files-rpm-macros
+BuildRequires:  terra-desktop-file-rpm-macros
 
 %install
 ...
