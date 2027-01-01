@@ -106,7 +106,7 @@ export default defineConfig({
                     { label: "Haskell", slug: "contributing/langs/haskell" },
                     { label: "Java", slug: "contributing/langs/java" },
                     {
-                      label: "JavaScript, TypesScript, and Webapps",
+                      label: "JavaScript, TypeScript, and Webapps",
                       slug: "contributing/langs/js-ts",
                     },
                     { label: "Nim", slug: "contributing/langs/nim" },
@@ -123,7 +123,7 @@ export default defineConfig({
                     { label: "Haskell (Cabal)", slug: "contributing/macros/haskell" },
                     { label: "HolyC", slug: "contributing/macros/holyc" },
                     {
-                      label: "JavaScript, TypesScript, and Webapps",
+                      label: "JavaScript, TypeScript, and Webapps",
                       slug: "contributing/macros/js-ts",
                     },
                     { label: "Nim", slug: "contributing/macros/nim" },
