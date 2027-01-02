@@ -41,7 +41,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.5",
     "astro-d2": "^0.16.0",
-    "lucide-react": "^1.96.0",
+    "lucide-react": "^1.97.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
