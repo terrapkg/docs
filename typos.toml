@@ -1,6 +1,9 @@
 [files]
 extend-exclude = ["pnpm-lock.yaml", "public/**"]
 
+[default]
+extend-ignore-re = [".*(/pn).*", ".*(__pn).*", ".*(`pn`).*"]
+
 # define exceptions for false positives
 [default.extend-words]
 ND = "ND"

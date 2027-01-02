@@ -25,6 +25,8 @@ import RPMSpec from "@/components/spec.json";
 
 These macros assist with building [Rust](https://rust-lang.org) projects.
 
+You can use these macros in a spec file by adding `terra-cargo-rpm-macros` to <Code code={`BuildRequires:`} lang={RPMSpec} inline />
+
 ## Cargo Macros
 
 ### %_cargo_home
@@ -46,6 +48,12 @@ It sets a specific location for Rustup install files so the toolchain informatio
 Expands to: <Code code={`%{rpmbuilddir}/.rustup`} lang={RPMSpec} inline />
 
 <SearchTerra macroname="_rustup_home" />
+
+### %cargo_install_static
+
+A macro fashioned after `cargo_install_bin` and `cargo_install_lib` from `cargo-rpm-macros`.
+
+Whether to install Cargo static libraries when using `%terra_cargo_install`[#terra_cargo_install]. Set <Code code={`%global cargo_install_static 0`} lang={RPMSpec} inline /> to disable automatic installation.
 
 ### %cargo_prep_online
 
@@ -84,13 +92,6 @@ Replaces <Code code={`%cargo_vendor_manifest`} lang={RPMSpec} inline /> in <Code
 
 <SearchTerra macroname="cargo_vendor_manifest_online" />
 
-### %crate_install_bin
-
-Used to install crates that build as single binary.
-Can be used instead of <Code code={`%cargo_install`} lang={RPMSpec} inline /> when [this](https://github.com/terrapkg/packages/issues/1169) is applicable.
-
-<SearchTerra macroname="crate_install_bin" />
-
 ### %install_cargo_bins
 
 Installs all executable binaries found (except `.so` files) in `target/rpm/`.
@@ -122,6 +123,8 @@ Used in the <Code code={`%prep`} lang={RPMSpec} inline /> section for nightly `r
 ### %terra_cargo_install
 
 Used in the `%install` section to automatically install built executable binaries, `.so`, and `.a` files.
+
+Set `cargo_install_bin`, `cargo_install_lib`, or `cargo_install_static` to `0` to disable automatic installation of respective file types.
 
 Example usage:
 
@@ -190,6 +193,10 @@ Expands to:
 ```rpmspec
 %terra_cargo_install %{*}
 ```
+
+Since this uses [`%terra_cargo_install`](#terra_cargo_install), you can disable automatic installation of certain file types similarly.
+
+Set `cargo_install_bin`, `cargo_install_lib`, or `cargo_install_static` to `0` to disable automatic installation of respective file types.
 
 ### %buildsystem_terra_cargo_check
 

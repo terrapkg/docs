@@ -26,7 +26,15 @@ import RPMSpec from "@/components/spec.json";
 These macros assist with building [Nim](https://nim-lang.org) projects.
 `atlas` macros are currently a work-in-progress.
 
+You can use these macros in a spec file by adding `terra-nim-rpm-macros` to <Code code={`BuildRequires:`} lang={RPMSpec} inline />
+
 ## Nim
+
+### #__nimble_dir
+
+Expands to: <Code code={`%rpmbuilddir%{?buildsubdir:/%buildsubdir}/terra-nimbleDir/`} lang={RPMSpec} inline />
+
+<SearchTerra macroname="__nimble_dir" />
 
 ### %nim_prep
 

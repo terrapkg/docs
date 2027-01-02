@@ -25,12 +25,18 @@ import RPMSpec from "@/components/spec.json";
 
 These macros assist with building [Zig](https://ziglang.org/) projects.
 
+You can use these macros in a spec file by adding `terra-zig-rpm-macros` to <Code code={`BuildRequires:`} lang={RPMSpec} inline />.
+
+Unless otherwise necessary, it is RECOMMENDED to use `%zig_install_target`.
+
+More information can be found on our [Zig packaging guidelines](/contributing/langs/zig).
+
 ## %zig_build_target
 
 Build Zig projects with a specified architecture and build mode.
 
 Available flags:
-- `-c[…]`: Used to set a specific CPU (micro)architecture to build for. If no argument is supplied, it will fall back to the `%{_target_cpu}` set by the build. You MUST specify a CPU architecture manually in cases where Zig's architecture format and RPM's do not match (e.g., `aarch64`).
+- `-C[…]`: Used to set a specific CPU (micro)architecture to build for. If no argument is supplied, it will fall back to the `%{_target_cpu}` set by the build. You MUST specify a CPU architecture manually in cases where Zig's architecture format and RPM's do not match (e.g., `aarch64`).
   - SHOULD ONLY be used in projects that would not perform correctly when built for baseline.
   - For more information on x86_64 microarchitectures, see [here](https://en.wikipedia.org/wiki/X86-64#Microarchitecture_levels).
 - `-r <…>`: Used to set the [release/build mode](https://zig.guide/build-system/build-modes). Accepted arguments are `fast`, `small`, `safe`, and `slow`.
@@ -42,10 +48,29 @@ Available flags:
 Example:
 ```rpmspec
 %build
-%{zig_build_target -r fast -cx86_64_v2} \
+%{zig_build_target -r fast -Cx86_64_v2} \
   -Demit-docs
 ```
 
-More information can be found on our [Zig packaging guidelines](/contributing/langs/zig).
-
 <SearchTerra macroname="zig_build_target" />
+
+## %zig_install_target
+
+Functionally identical to [`%zig_build_target`](#zig_build_target) but sets the destdir to the buildroot.
+
+Available flags:
+- `-C[…]`: Used to set a specific CPU (micro)architecture to build for. If no argument is supplied, it will fall back to the `%{_target_cpu}` set by the build. You MUST specify a CPU architecture manually in cases where Zig's architecture format and RPM's do not match (e.g., `aarch64`).
+  - SHOULD ONLY be used in projects that would not perform correctly when built for baseline.
+  - For more information on x86_64 microarchitectures, see [here](https://en.wikipedia.org/wiki/X86-64#Microarchitecture_levels).
+- `-r <…>`: Used to set the [release/build mode](https://zig.guide/build-system/build-modes). Accepted arguments are `fast`, `small`, `safe`, and `slow`.
+  - SHOULD be used if a project would have performance issues if built for `safe` (what Fedora sets by default).
+- <Code code={`-s`} lang={RPMSpec} inline />: used to allow the project to link statically.
+  - SHOULD ONLY be used if a project either has no dependencies to link, OR dependencies from the repos either aren't present or are incompatible versions.
+  - You SHOULD still dynamically link compatible dependencies using `-fsys=pkgname`.
+
+Example:
+```rpmspec
+%install
+%{zig_install_target -r fast -Cx86_64_v2} \
+  -Demit-docs
+```

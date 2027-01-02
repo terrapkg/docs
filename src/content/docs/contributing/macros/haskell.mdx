@@ -28,6 +28,8 @@ Builds are deterministic. Dependencies are pinned by a `cabal.project.freeze`. O
 See the [Haskell packaging guidelines](/contributing/langs/haskell) for when to use these macros.
 Most specs SHOULD use them through [`BuildSystem: terra_cabal`](/contributing/langs/haskell#buildsystem-terra_cabal) instead of calling them directly.
 
+You can use these macros in a spec file by adding `terra-cabal-rpm-macros` to <Code code={`BuildRequires:`} lang={RPMSpec} inline />
+
 ## %cabal_prep_online
 
 Sets up an isolated Cabal home under <Code code={`%{rpmbuilddir}`} lang={RPMSpec} inline />, pins the Hackage index, writes `cabal.project.local`, and downloads every dependency.
